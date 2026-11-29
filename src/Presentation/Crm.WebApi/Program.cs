@@ -1,0 +1,49 @@
+using System.Text.Json.Serialization;
+using Crm.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Crm.Application.Managers;
+using Crm.Infrastructure.Repositories;
+using Crm.Application.Interfaces.Repository;
+using Crm.Application.Interfaces.Manager;
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(o =>
+{
+    o.SwaggerDoc("v1", new() { Title = "CRM API", Version = "v1" });
+});
+
+builder.Services.AddCors(o => o.AddPolicy("Angular", p =>
+    p.WithOrigins("http://localhost:4200")
+     .AllowAnyHeader()
+     .AllowAnyMethod()));
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
+builder.Services.AddScoped<ICompanyManager, CompanyManager>();
+builder.Services.AddScoped<ILeadRepository, LeadRepository>();
+builder.Services.AddScoped<ILeadManager, LeadManager>();
+
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(o =>
+    {
+        o.SwaggerEndpoint("/swagger/v1/swagger.json", "CRM API v1");
+        o.DocumentTitle = "CRM API";
+    });
+}
+
+app.UseCors("Angular");
+app.UseAuthorization();
+app.MapControllers();
+
+app.Run();
