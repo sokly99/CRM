@@ -1,3 +1,9 @@
-<header class="flex h-14 items-center border-b border-slate-200 bg-white px-6">
-  <span class="font-medium">Welcome</span>
+<header class="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-6">
+  <span class="font-medium">Welcome, {{ auth.user()?.name }}</span>
+
+  <!-- TEMPORARY: remove after real login -->
+  <select (change)="change($event)" class="rounded border px-2 py-1 text-sm">
+    <option value="SalesManager">Sales Manager</option>
+    <option value="SalesStaff">Sales Staff</option>
+  </select>
 </header>
