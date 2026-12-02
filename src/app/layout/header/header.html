@@ -1,9 +1,42 @@
-<header class="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-6">
-  <span class="font-medium">Welcome, {{ auth.user()?.name }}</span>
 
-  <!-- TEMPORARY: remove after real login -->
-  <select (change)="change($event)" class="rounded border px-2 py-1 text-sm">
-    <option value="SalesManager">Sales Manager</option>
-    <option value="SalesStaff">Sales Staff</option>
-  </select>
+<header class="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-6">
+  <!-- Left: Search Box -->
+<div class="relative w-64">
+  <lucide-icon
+    [img]="Search"
+    [size]="18"
+    class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+  />
+
+  <input
+    type="text"
+    placeholder="Search..."
+    class="w-full rounded-lg bg-gray-100 py-2 pl-12 pr-3 text-sm outline-none"
+  />
+</div>
+
+  <!-- Right: Actions -->
+  <div class="flex items-center gap-4">
+
+    <!-- Notifications -->
+    <button
+      class="relative rounded-md p-2 text-slate-500 hover:bg-slate-100"
+      title="Notifications"
+    >
+      <lucide-icon [img]="Bell" [size]="20" />
+      <span
+        class="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500"
+      ></span>
+    </button>
+
+    <!-- Temporary Role Selector -->
+    <select
+      (change)="change($event)"
+      class="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500"
+    >
+      <option value="SalesManager">Sales Manager</option>
+      <option value="SalesStaff">Sales Staff</option>
+    </select>
+
+  </div>
 </header>
