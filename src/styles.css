@@ -1,3 +1,38 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+/*
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --page: #f1f5f9;
+  --card: #ffffff;
+  --field: #f8fafc;
+  --line: #e2e8f0;
+  --ink: #111827;
+  --muted: #4b5563;
+  color-scheme: light;
+}
+
+.dark {
+  --page: #030712;
+  --card: #111827;
+  --field: #1f2937;
+  --line: #374151;
+  --ink: #f9fafb;
+  --muted: #9ca3af;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-field: var(--field);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+}
+
+body {
+  @apply bg-page text-ink;
+} */

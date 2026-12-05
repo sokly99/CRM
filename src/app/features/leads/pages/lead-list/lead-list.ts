@@ -1,9 +1,119 @@
-import { Component } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { LeadSummary, SummaryFilter } from '../../components/lead-summary/lead-summary';
+import { LeadService } from '../../data-access/lead.service';
+import { Lead, LeadStatus, LeadType } from '../../models/lead.model';
+import { ThemeService } from '../../../../core/theme.service';
+import { Router } from '@angular/router';
+import { LeadCreateDrawer } from '../../components/lead-create-drawer/lead-create-drawer';
+import { Plus, ChevronDown, LucideAngularModule , Settings} from 'lucide-angular';
+
+type SearchField = 'name' | 'industry' | 'phone';
+
+// Full class names, so Tailwind can find them.
+const BADGE_COLOR: Record<LeadType | LeadStatus, string> = {
+  Prospect: 'bg-blue-400',
+  Customer: 'bg-cyan-500',
+  Pending: 'bg-blue-400',
+  Qualified: 'bg-amber-500',
+  Won: 'bg-teal-400',
+  Churned: 'bg-red-400',
+};
 
 @Component({
   selector: 'app-lead-list',
-  imports: [],
+  imports: [DatePipe, FormsModule, LeadSummary, LeadCreateDrawer, LucideAngularModule],
   templateUrl: './lead-list.html',
-  styleUrl: './lead-list.css',
 })
-export class LeadList {}
+export class LeadList {
+  readonly Plus = Plus;
+  readonly ChevronDown = ChevronDown;
+  readonly Settings = Settings;
+  private router = inject(Router);
+  readonly theme = inject(ThemeService);
+  private readonly leadService = inject(LeadService);
+  readonly leads = this.leadService.leads;
+  readonly badgeColor = BADGE_COLOR;
+
+  readonly showSummary = signal(true);
+  readonly summaryFilter = signal<SummaryFilter | null>(null);
+  readonly searchField = signal<SearchField>('name');
+  readonly search = signal('');
+  readonly assignee = signal('');
+  readonly status = signal('');
+  readonly selectedIds = signal<ReadonlySet<number>>(new Set());
+
+  readonly assignees = computed(() => [...new Set(this.leads().map(l => l.owner))]);
+
+  readonly filtered = computed(() => {
+    const term = this.search().trim().toLowerCase();
+    const card = this.summaryFilter();
+    return this.leads().filter(l =>
+      (!term || l[this.searchField()].toLowerCase().includes(term)) &&
+      (!this.assignee() || l.owner === this.assignee()) &&
+      (!this.status() || l.status === this.status()) &&
+      (!card || (l.type === card.type && l.status === card.status))
+    );
+  });
+
+  // Only rows that are both ticked and visible, so bulk delete never hits hidden rows.
+  readonly selected = computed(() => this.filtered().filter(l => this.selectedIds().has(l.id)));
+  readonly allSelected = computed(() =>
+    this.filtered().length > 0 && this.selected().length === this.filtered().length
+  );
+
+  showLeadMenu = signal(false);
+  showCreateDrawer = signal(false);
+
+  createLead() {
+    this.router.navigate(['/leads/new']);
+  }
+  onCreateLead(data: any): void {
+    console.log('New Lead:', data);
+  }
+  openCreateLead(): void {
+    this.showLeadMenu.set(false);
+    this.showCreateDrawer.set(true);
+  }
+
+  toggle(id: number): void {
+    this.selectedIds.update(ids => {
+      const next = new Set(ids);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  toggleAll(): void {
+    this.selectedIds.set(new Set(this.allSelected() ? [] : this.filtered().map(l => l.id)));
+  }
+
+  remove(lead: Lead): void {
+    if (confirm(`Delete ${lead.name}?`)) this.leadService.remove(lead.id);
+  }
+
+  removeSelected(): void {
+    const rows = this.selected();
+    if (!confirm(`Delete ${rows.length} lead(s)?`)) return;
+    rows.forEach(l => this.leadService.remove(l.id));
+    this.selectedIds.set(new Set());
+  }
+
+  exportCsv(): void {
+    const cell = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const rows = [
+      ['Lead Name', 'Type', 'Status', 'Collection date', 'Industry', 'Phone', 'Source'],
+      ...this.filtered().map(l =>
+        [l.name, l.type, l.status, l.collectionDate, l.industry, l.phone, l.source]),
+    ];
+    const blob = new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n')],
+      { type: 'text/csv;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'leads.csv';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+}

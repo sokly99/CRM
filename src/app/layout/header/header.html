@@ -1,19 +1,22 @@
 
 <header class="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-6">
-  <!-- Left: Search Box -->
-<div class="relative w-64">
-  <lucide-icon
-    [img]="Search"
-    [size]="18"
-    class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-  />
+  <h1 class="text-lg font-semibold text-slate-900">{{ title() }}</h1>
 
-  <input
-    type="text"
-    placeholder="Search..."
-    class="w-full rounded-lg bg-gray-100 py-2 pl-12 pr-3 text-sm outline-none"
-  />
-</div>
+    <!-- Left: Search Box -->
+    <div class="relative w-64">
+      <lucide-icon
+        [img]="Search"
+        [size]="18"
+        class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+      />
+
+      <input
+        type="text"
+        placeholder="Search..."
+        class="w-full rounded-lg bg-gray-100 py-2 pl-12 pr-3 text-sm outline-none"
+      />
+    </div>
+
 
   <!-- Right: Actions -->
   <div class="flex items-center gap-4">
@@ -28,6 +31,10 @@
         class="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500"
       ></span>
     </button>
+    <button class="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+        <lucide-icon [img]="Plus" class="h-4 w-4" />
+        Add
+      </button>
 
     <!-- Temporary Role Selector -->
     <select

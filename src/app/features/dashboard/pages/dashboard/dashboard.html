@@ -1,4 +1,99 @@
-<div class="rounded-lg bg-white p-6 shadow">
-  <h1 class="text-2xl font-bold text-blue-600">Dashboard works</h1>
-  <p class="mt-2 text-slate-600">Tailwind and routing are working.</p>
+<div class="space-y-6">
+  <!-- Stat cards -->
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    @for (s of stats; track s.label) {
+      <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+        <div class="flex items-center justify-between">
+          <div class="rounded-lg p-2.5" [class]="s.color">
+            <lucide-icon [img]="s.icon" class="h-5 w-5" />
+          </div>
+          <span
+            class="flex items-center gap-1 text-xs font-medium"
+            [class]="s.up ? 'text-emerald-600' : 'text-rose-600'"
+          >
+            <lucide-icon [img]="s.up ? icons.TrendingUp : icons.TrendingDown" class="h-3.5 w-3.5" />
+            {{ s.change }}
+          </span>
+        </div>
+        <p class="mt-4 text-2xl font-bold text-slate-900">{{ s.value }}</p>
+        <p class="text-sm text-slate-500">{{ s.label }}</p>
+      </div>
+    }
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-3">
+    <!-- Pipeline -->
+    <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+      <h2 class="font-semibold text-slate-900">Sales Pipeline</h2>
+      <div class="mt-4 space-y-4">
+        @for (p of pipeline; track p.stage) {
+          <div>
+            <div class="mb-1 flex justify-between text-sm">
+              <span class="text-slate-600">{{ p.stage }}</span>
+              <span class="font-medium text-slate-900">{{ p.count }}</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-100">
+              <div class="h-2 rounded-full" [class]="p.width + ' ' + p.bar"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Recent deals -->
+    <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-100 lg:col-span-2">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-slate-900">Recent Deals</h2>
+        <button class="text-sm font-medium text-blue-600 hover:underline">View all</button>
+      </div>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="text-xs uppercase text-slate-400">
+            <tr>
+              <th class="pb-3 font-medium">Deal</th>
+              <th class="pb-3 font-medium">Company</th>
+              <th class="pb-3 font-medium">Amount</th>
+              <th class="pb-3 font-medium">Status</th>
+              <th class="pb-3"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (d of deals; track d.name) {
+              <tr>
+                <td class="py-3 font-medium text-slate-900">{{ d.name }}</td>
+                <td class="py-3 text-slate-600">{{ d.company }}</td>
+                <td class="py-3 text-slate-900">{{ d.amount }}</td>
+                <td class="py-3">
+                  <span class="rounded-full px-2.5 py-1 text-xs font-medium" [class]="d.badge">
+                    {{ d.status }}
+                  </span>
+                </td>
+                <td class="py-3 text-right">
+                  <lucide-icon [img]="icons.MoreHorizontal" class="inline h-4 w-4 text-slate-400" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity -->
+  <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+    <h2 class="font-semibold text-slate-900">Upcoming Activities</h2>
+    <ul class="mt-4 space-y-3">
+      @for (a of activities; track a.text) {
+        <li class="flex items-center gap-3">
+          <div class="rounded-lg p-2.5" [class]="a.color">
+            <lucide-icon [img]="a.icon" class="h-4 w-4" />
+          </div>
+          <div class="flex-1">
+            <p class="text-sm font-medium text-slate-900">{{ a.text }}</p>
+            <p class="text-xs text-slate-500">{{ a.time }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
 </div>

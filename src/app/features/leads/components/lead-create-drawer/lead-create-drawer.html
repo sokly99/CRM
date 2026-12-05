@@ -1,0 +1,236 @@
+<!-- Background -->
+<div
+  class="fixed inset-0 z-40 bg-black/40"
+  (click)="close.emit()">
+</div>
+
+<!-- Center modal -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+
+  <div
+    class="w-full max-w-2xl max-h-[90vh] overflow-y-auto -translate-y-6
+           rounded-xl bg-white shadow-2xl animate-slide-in">
+
+    <div class="flex items-center justify-between border-b p-6">
+      <div>
+        <h2 class="text-xl font-semibold">Create Lead</h2>
+        <p class="mt-1 text-sm text-gray-500">
+          Add a new potential customer to your sales pipeline.
+        </p>
+      </div>
+      <button type="button" (click)="close.emit()"
+              class="rounded-lg p-2 hover:bg-gray-100">
+        ✕
+      </button>
+    </div>
+
+    <form [formGroup]="leadForm" (ngSubmit)="onSubmit()" class="space-y-6 p-6">
+
+      <!-- Basic Information -->
+      <section class="space-y-4">
+        <h3 class="text-sm font-semibold text-gray-900">
+          Basic Information
+        </h3>
+
+        <!-- Lead Name -->
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-gray-700">
+            Lead Name <span class="text-red-500">*</span>
+          </label>
+
+          <input
+            type="text"
+            formControlName="name"
+            placeholder="Enter company or contact name"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+          />
+
+          @if (leadForm.controls.name.touched && leadForm.controls.name.invalid) {
+            <p class="mt-1 text-xs text-red-500">
+              Lead name is required.
+            </p>
+          }
+        </div>
+
+        <!-- Type and Status -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700">
+              Lead Type
+            </label>
+
+            <select
+              formControlName="type"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500">
+              <option value="Prospect">Prospect</option>
+              <option value="Customer">Customer</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700">
+              Status
+            </label>
+
+            <select
+              formControlName="status"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500">
+              <option value="Pending">Pending</option>
+              <option value="Qualified">Qualified</option>
+              <option value="PotentialWin">Potential Win</option>
+              <option value="Won">Won</option>
+              <option value="Lost">Lost</option>
+              <option value="Churned">Churned</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Industry and Source -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700">
+              Industry
+            </label>
+
+            <select
+              formControlName="industry"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500">
+              <option value="Others">Others</option>
+              <option value="Technology">Technology</option>
+              <option value="Education">Education</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="Retail">Retail</option>
+              <option value="Finance">Finance</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700">
+              Lead Source
+            </label>
+
+            <select
+              formControlName="source"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500">
+              <option value="Others">Others</option>
+              <option value="Referral">Referral</option>
+              <option value="Website">Website</option>
+              <option value="Social Media">Social Media</option>
+              <option value="Messaging App">Messaging App</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <div class="border-t"></div>
+
+      <!-- Contact Information -->
+      <section class="space-y-4">
+        <h3 class="text-sm font-semibold text-gray-900">
+          Contact Information
+        </h3>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700">
+              Email
+            </label>
+
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="name@example.com"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+            />
+
+            @if (leadForm.controls.email.touched && leadForm.controls.email.invalid) {
+              <p class="mt-1 text-xs text-red-500">
+                Please enter a valid email.
+              </p>
+            }
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-gray-700">
+              Phone
+            </label>
+
+            <input
+              type="tel"
+              formControlName="phone"
+              placeholder="+855 ..."
+              class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-gray-700">
+            Address
+          </label>
+
+          <input
+            type="text"
+            formControlName="address"
+            placeholder="Enter customer address"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+          />
+        </div>
+      </section>
+
+      <div class="border-t"></div>
+
+      <!-- Assignment and Notes -->
+      <section class="space-y-4">
+        <h3 class="text-sm font-semibold text-gray-900">
+          Assignment & Notes
+        </h3>
+
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-gray-700">
+            Assigned Salesperson
+          </label>
+
+          <input
+            type="text"
+            formControlName="owner"
+            placeholder="Enter salesperson name"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-sm font-medium text-gray-700">
+            Notes
+          </label>
+
+          <textarea
+            formControlName="note"
+            rows="3"
+            placeholder="Enter additional information..."
+            class="w-full resize-none rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500">
+          </textarea>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <div class="flex shrink-0 justify-end gap-3 border-t bg-white p-5">
+        <button
+          type="button"
+          (click)="close.emit()"
+          class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+          Create Lead
+        </button>
+      </div>
+
+
+    </form>
+
+  </div>
+</div>
