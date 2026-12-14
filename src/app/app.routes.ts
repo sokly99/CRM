@@ -23,8 +23,8 @@ export const routes: Routes = [
       {
         path: 'customers',
         title: 'Customers',
-        loadComponent: () =>
-          import('./features/customers/pages/customer-list/customer-list').then(m => m.CustomerList),
+        loadChildren: () =>
+          import('./features/customers/customers.route').then(m => m.CUSTOMER_ROUTES),
       },
       {
         path: 'leads',

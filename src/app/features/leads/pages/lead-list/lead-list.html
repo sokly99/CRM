@@ -1,16 +1,16 @@
-<div class="min-h-screen space-y-5 bg-slate-100 px-6 py-7 text-[13px] text-gray-900 ">
+<div class="min-h-screen space-y-5 bg-slate-100 px-6 py-7 text-[13px] text-slate-900 ">
   <header class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-2xl font-bold">Leads</h1>
-      <p class="mt-1 text-gray-600">Showing {{ filtered().length }} of {{ leads().length }} leads</p>
+      <p class="mt-1 text-slate-600">Showing {{ filtered().length }} of {{ leads().length }} leads</p>
     </div>
 
     <div class="flex flex-wrap gap-2">
-      <button type="button" class="h-11 cursor-pointer rounded-lg border border-slate-200 px-3.5 text-gray-600 hover:bg-white"
+      <button type="button" class="h-11 cursor-pointer rounded-sm border border-slate-200 px-3.5 text-slate-600 hover:bg-white"
               [attr.aria-expanded]="showSummary()" (click)="showSummary.set(!showSummary())">
         {{ showSummary() ? 'Hide summary' : 'Show summary' }}
       </button>
-      <button type="button" class="flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 font-medium hover:bg-slate-50"
+      <button type="button" class="flex h-11 cursor-pointer items-center gap-2 rounded-sm border border-slate-200 bg-white px-3.5 font-medium hover:bg-slate-50"
               (click)="exportCsv()">
         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 4v11m0 0 4-4m-4 4-4-4M4 20h16" />
@@ -20,45 +20,37 @@
       <div class="relative">
         <button
           type="button"
-          (click)="showLeadMenu.update(value => !value)"
-          class="flex h-11 cursor-pointer items-center gap-2 bg-indigo-600 px-4 font-semibold text-white hover:bg-indigo-700">
+          (click)="showLeadMenu.set(!showLeadMenu())"
+          class="flex h-11 cursor-pointer rounded-sm items-center gap-2 bg-indigo-600 px-4 font-semibold text-white hover:bg-indigo-700">
           Lead
-          <lucide-icon [img]="ChevronDown" [size]="16"></lucide-icon>
+          <lucide-icon
+            [img]="ChevronDown"
+            class="h-4 w-4 transition-transform duration-200"
+            [class.rotate-180]="showLeadMenu()"
+          />
         </button>
         @if (showLeadMenu()) {
-          <div class="absolute right-0 top-full z-30 w-max rounded-lg bg-white">
+          <div class="absolute right-0 top-full z-30 w-fit rounded-sm bg-white">
             <button
               type="button"
               (click)="openCreateLead()"
-              class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-gray-100">
+              class="w-full rounded-md px-3 py-2 text-left text-sm whitespace-nowrap hover:bg-slate-100">
               <lucide-icon [img]="Plus" [size]="16" class="inline mr-2"></lucide-icon>
               New Lead
             </button>
 
             <button
               type="button"
-              (click)="showLeadMenu.set(false)"
-              class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-gray-100">
+              (click)="openLeadSettings()"
+              class="w-full rounded-md px-3 py-2 text-left text-sm whitespace-nowrap hover:bg-slate-100">
               <lucide-icon [img]="Settings" [size]="16" class="inline mr-2"></lucide-icon>
               Lead Settings
             </button>
           </div>
-          <!-- <app-lead-create-drawer
-            (close)="showCreateDrawer.set(false)"
-            (create)="onCreateLead($event)"
-            /> -->
         }
       </div>
-      @if (showCreateDrawer()) {
-        <app-lead-create-drawer
-          (close)="showCreateDrawer.set(false)"
-          (create)="onCreateLead($event)"
-          />
-      }
-
     </div>
   </header>
-
   @if (showSummary()) {
     <app-lead-summary [leads]="leads()" [(selected)]="summaryFilter" />
   }
@@ -78,14 +70,14 @@
       </div>
 
       <div class="flex flex-wrap gap-2">
-        <select class="h-11 cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2.5" aria-label="Assignee"
+        <select class="h-11 cursor-pointer rounded-sm border border-slate-200 bg-slate-50 px-2.5" aria-label="Assignee"
                 [ngModel]="assignee()" (ngModelChange)="assignee.set($event)">
           <option value="">All assignees</option>
           @for (name of assignees(); track name) {
             <option [value]="name">{{ name }}</option>
           }
         </select>
-        <select class="h-11 cursor-pointer rounded-lg border border-slate-200 bg-slate-50 px-2.5" aria-label="Status"
+        <select class="h-11 cursor-pointer rounded-sm border border-slate-200 bg-slate-50 px-2.5" aria-label="Status"
                 [ngModel]="status()" (ngModelChange)="status.set($event)">
           <option value="">All statuses</option>
           <option value="Pending">Pending</option>
@@ -94,7 +86,7 @@
           <option value="Churned">Churned</option>
         </select>
         @if (selected().length) {
-          <button type="button" class="h-11 cursor-pointer rounded-lg border border-red-700 px-3.5 font-semibold text-red-700 hover:bg-red-50"
+          <button type="button" class="h-11 cursor-pointer rounded-sm border border-red-700 px-3.5 font-semibold text-red-700 hover:bg-red-50"
                   (click)="removeSelected()">
             Delete selected ({{ selected().length }})
           </button>
@@ -102,9 +94,9 @@
       </div>
     </div>
 
-    <div class="overflow-x-auto">
-      <table class="w-full min-w-[1100px] border-collapse text-left [&_td]:px-2 [&_td]:py-3.5 [&_th]:px-2 [&_th]:py-3 [&_th]:font-semibold [&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4">
-        <thead class="bg-slate-50 text-xs text-gray-600">
+    <div class="overflow-visible">
+      <table class="w-full min-w-275 border-collapse text-left [&_td]:px-2 [&_td]:py-3.5 [&_th]:px-2 [&_th]:py-3 [&_th]:font-semibold [&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4">
+        <thead class="bg-slate-50 text-xs text-slate-600">
           <tr>
             <th class="w-6">
               <input type="checkbox" class="size-4 accent-indigo-600" aria-label="Select all"
@@ -125,18 +117,21 @@
         </thead>
         <tbody>
           @for (lead of filtered(); track lead.id) {
-            <tr class="border-t border-slate-200" [class.bg-indigo-50]="selectedIds().has(lead.id)">
+            <tr
+              (dblclick)="viewLead(lead)"
+              class="border-t border-slate-200 transition-colors hover:bg-slate-100 active:bg-slate-300"
+              [class.bg-indigo-50]="selectedIds().has(lead.id)">
               <td>
                 <input type="checkbox" class="size-4 accent-indigo-600" [attr.aria-label]="'Select ' + lead.name"
                        [checked]="selectedIds().has(lead.id)" (change)="toggle(lead.id)" />
               </td>
-              <td class="text-gray-600">{{ $index + 1 }}</td>
+              <td class="text-slate-600">{{ $index + 1 }}</td>
               <td class="min-w-72">
                 <div class="flex items-center gap-2">
                   <span class="text-sm font-semibold">{{ lead.name }}</span>
                   <span class="rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-indigo-700">{{ lead.type }}</span>
                 </div>
-                <div class="mt-1 text-[11px] text-gray-600">
+                <div class="mt-1 text-[11px] text-slate-600">
                   Owner {{ lead.owner }} · Recorded by {{ lead.recordedBy }} · {{ lead.recordedAt | date: 'dd/MM/yyyy hh:mm a' }}
                 </div>
               </td>
@@ -149,26 +144,94 @@
               <td class="text-center">{{ lead.tasks }}</td>
               <td>
                 <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium">
-                  <span class="size-[7px] rounded-full" [class]="badgeColor[lead.status]"></span>
+                  <span class="size-1.75 rounded-full" [class]="badgeColor[lead.status]"></span>
                   {{ lead.status }}
                 </span>
               </td>
               <td class="text-right">
-                <button type="button" class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-gray-600 hover:bg-red-50 hover:text-red-700"
-                        [attr.aria-label]="'Delete ' + lead.name" (click)="remove(lead)">
-                  <svg class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-                  </svg>
-                </button>
+                <div class="relative inline-block">
+
+                  <!-- Dropdown trigger -->
+                  <button
+                    type="button"
+                    (click)="toggleActionMenu(lead.id)"
+                    class="inline-flex size-9 items-center justify-center rounded-sm text-slate-600 hover:bg-slate-100"
+                    [attr.aria-label]="'Actions for ' + lead.name">
+
+                    <lucide-icon [img]="Settings" class="size-4"></lucide-icon>
+                    <span class="ml-2 flex h-2 w-2 shrink-0 items-center justify-center">
+                      <lucide-icon
+                        [img]="ChevronDown"
+                        class="h-3 w-3 transition-transform duration-200"
+                        [class.rotate-180]="activeMenuId === lead.id"
+                      />
+                    </span>
+                  </button>
+
+                  <!-- Dropdown menu -->
+                  @if (activeMenuId === lead.id) {
+                    <div
+                      class="absolute right-0 top-full z-30 mt-2 w-max min-w-40 overflow-hidden rounded-sm border border-slate-200 bg-white py-1 text-sm shadow-lg">
+
+                      <!-- View -->
+                      <button
+                        type="button"
+                        (click)="viewLead(lead)"
+                        class="flex w-full items-center gap-3 whitespace-nowrap px-3 py-2 text-left text-slate-700 hover:bg-slate-100">
+
+                        <lucide-icon [img]="Eye" class="size-4 text-slate-500"></lucide-icon>
+                        View Lead
+                      </button>
+
+                      <!-- Edit -->
+                      <button
+                        type="button"
+                        (click)="editLead(lead)"
+                        class="flex w-full items-center gap-3 whitespace-nowrap px-3 py-2 text-left text-slate-700 hover:bg-slate-100">
+
+                        <lucide-icon [img]="SquarePen" class="size-4 text-slate-500"></lucide-icon>
+                        Edit Lead
+                      </button>
+
+                      @if (showLeadDrawer()) {
+                        <app-lead-create-drawer
+                          [lead]="selectedLead()"
+                          (close)="closeLeadDrawer()"
+                          (save)="saveLead($event)"
+                        />
+                      }
+
+                      <div class="my-1 border-t border-slate-100"></div>
+
+                      <!-- Delete -->
+                      <button
+                        type="button"
+                        (click)="remove(lead)"
+                        class="flex w-full items-center gap-3 whitespace-nowrap px-3 py-2 text-left text-red-600 hover:bg-red-50">
+
+                        <lucide-icon [img]="Trash2" class="size-4"></lucide-icon>
+                        Delete Lead
+                      </button>
+
+                    </div>
+                  }
+                </div>
               </td>
             </tr>
           } @empty {
             <tr class="border-t border-slate-200">
-              <td colspan="12" class="!py-10 text-center text-gray-600">No leads match these filters.</td>
+              <td colspan="12" class="py-10! text-center text-slate-600">No leads match these filters.</td>
             </tr>
           }
         </tbody>
       </table>
     </div>
   </section>
+    @if (showLeadDrawer()) {
+    <app-lead-create-drawer
+      [lead]="selectedLead()"
+      (close)="closeLeadDrawer()"
+      (save)="saveLead($event)"
+    />
+  }
 </div>

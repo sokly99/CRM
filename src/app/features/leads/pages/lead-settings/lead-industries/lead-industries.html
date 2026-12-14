@@ -1,0 +1,214 @@
+
+<div class="space-y-5">
+
+  <!-- Search -->
+  <div class="flex items-center justify-between">
+    <div class="relative w-72">
+      <input
+        type="text"
+        placeholder="Search industries..."
+        [value]="searchTerm()"
+        (input)="searchTerm.set($any($event.target).value)"
+        class="w-full rounded-sm border border-slate-200 px-4 py-2 text-sm outline-none focus:border-indigo-500"
+      />
+    </div>
+
+    <span class="text-sm text-slate-500">
+      {{ filteredIndustries().length }} industries
+    </span>
+  </div>
+
+  <!-- Table -->
+  <div class="overflow-hidden rounded-sm border border-slate-200 bg-white">
+
+    <table class="w-full text-left text-sm">
+
+      <thead class="border-b border-slate-200 bg-slate-50 text-slate-500">
+        <tr>
+          <th class="border-r border-slate-200 px-6 py-4 font-medium">Industry Name</th>
+          <th class="border-r border-slate-200 px-6 py-4 font-medium">Description</th>
+          <th class="border-r border-slate-200 px-6 py-4 font-medium">Status</th>
+          <th class="border-r border-slate-200 px-6 py-4 text-right font-medium">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-slate-200">
+
+        @for (industry of filteredIndustries(); track industry.id) {
+          <tr class="hover:bg-slate-100">
+
+            <td class="border-r border-slate-200 px-6 py-2 font-medium text-slate-900">
+              {{ industry.name }}
+            </td>
+
+            <td class="border-r border-slate-200 px-6 py-1 text-slate-500">
+              {{ industry.description }}
+            </td>
+
+            <td class="border-r border-slate-200 px-6 py-2">
+              <span
+                class="rounded-full px-3 py-1 text-xs font-medium"
+                [class.bg-green-100]="industry.status === 'Active'"
+                [class.text-green-700]="industry.status === 'Active'"
+                [class.bg-slate-100]="industry.status === 'Inactive'"
+                [class.text-slate-600]="industry.status === 'Inactive'">
+                {{ industry.status }}
+              </span>
+            </td>
+
+            <td class="border-r border-slate-200 px-6 py-2">
+              <div class="flex justify-end">
+                <div class="relative inline-block">
+                  <button
+                    type="button"
+                    (click)="toggleActionMenu(industry.id)"
+                    class="flex items-center rounded-sm p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700">
+
+                    <lucide-icon [img]="Settings" class="h-4 w-4"></lucide-icon>
+
+                    <span class="ml-2 flex h-4 w-4 shrink-0 items-center justify-center">
+                      <lucide-icon
+                        [img]="ChevronDown"
+                        class="h-4 w-4 transition-transform duration-200"
+                        [class.rotate-180]="activeMenuId === industry.id"
+                      />
+                    </span>
+                  </button>
+
+                  @if (activeMenuId === industry.id) {
+                    <div
+                      class="absolute right-0 top-full z-30 w-max min-w-40 overflow-hidden rounded-sm border border-slate-200 bg-white py-1 text-sm">
+
+                      <!-- View -->
+                      <button
+                        type="button"
+                        (click)="viewIndustry(industry)"
+                        class="flex w-full items-center gap-3 whitespace-nowrap px-3 py-2 text-left text-slate-700 hover:bg-slate-100">
+
+                        <lucide-icon [img]="Eye" class="h-4 w-4 text-slate-500"></lucide-icon>
+                        View Industry
+                      </button>
+
+                      <!-- Edit -->
+                      <button
+                        type="button"
+                        (click)="editIndustry(industry)"
+                        class="flex w-full items-center gap-3 whitespace-nowrap px-3 py-2 text-left text-slate-700 hover:bg-slate-100">
+
+                        <lucide-icon [img]="SquarePen" class="h-4 w-4 text-slate-500"></lucide-icon>
+                        Edit Industry
+                      </button>
+
+                      <!-- Disable -->
+                      <button
+                        type="button"
+                        (click)="toggleIndustryStatus(industry)"
+                        class="flex w-full items-center gap-3 whitespace-nowrap px-3 py-2 text-left text-slate-700 hover:bg-slate-100">
+
+                        <lucide-icon [img]="Ban" class="h-4 w-4 text-slate-500"></lucide-icon>
+                        {{ industry.status === 'Active' ? 'Disable Industry' : 'Enable Industry' }}
+                      </button>
+
+                      <div class="my-1 border-t border-slate-100"></div>
+
+                      <!-- Delete -->
+                      <button
+                        type="button"
+                        (click)="deleteIndustry(industry.id)"
+                        class="flex w-full items-center gap-3 whitespace-nowrap px-3 py-2 text-left text-red-600 hover:bg-red-100">
+
+                        <lucide-icon [img]="Trash2" class="h-4 w-4"></lucide-icon>
+                        Delete Industry
+                      </button>
+
+                    </div>
+                  }
+                </div>
+              </div>
+
+            </td>
+
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="px-6 py-12 text-center text-slate-500">
+              No industries found.
+            </td>
+          </tr>
+        }
+
+      </tbody>
+    </table>
+
+    @if (selectedIndustry(); as industry) {
+      <!-- Modal backdrop -->
+      <div
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+        (click)="closeIndustryModal()">
+
+        <!-- Modal content -->
+        <div
+          class="w-full max-w-lg rounded-xl bg-white shadow-xl"
+          (click)="$event.stopPropagation()">
+
+          <!-- Header -->
+          <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+            <h2 class="text-lg font-semibold text-slate-900">
+              Industry Details
+            </h2>
+
+            <button
+              type="button"
+              (click)="closeIndustryModal()"
+              class="rounded-sm p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+              <lucide-icon [img]="X" class="size-5"></lucide-icon>
+            </button>
+          </div>
+
+          <!-- Body -->
+          <div class="space-y-5 p-6">
+
+            <div>
+              <p class="text-sm text-slate-500">Industry Name</p>
+              <p class="mt-1 font-medium text-slate-900">
+                {{ industry.name }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-sm text-slate-500">Description</p>
+              <p class="mt-1 text-sm text-slate-700">
+                {{ industry.description || 'No description available' }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-sm text-slate-500">Status</p>
+              <span
+                class="mt-1 inline-flex rounded-full px-3 py-1 text-xs font-medium"
+                [class.bg-green-100]="industry.status === 'Active'"
+                [class.text-green-700]="industry.status === 'Active'"
+                [class.bg-slate-100]="industry.status === 'Inactive'"
+                [class.text-slate-600]="industry.status === 'Inactive'">
+                {{ industry.status }}
+              </span>
+            </div>
+
+          </div>
+
+          <!-- Footer -->
+          <div class="flex justify-end border-t border-slate-200 px-6 py-4">
+            <button
+              type="button"
+              (click)="closeIndustryModal()"
+              class="rounded-sm bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200">
+              Close
+            </button>
+          </div>
+
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

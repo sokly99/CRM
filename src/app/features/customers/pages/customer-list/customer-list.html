@@ -1,1 +1,237 @@
-<p>customer-list works!</p>
+
+<div class="space-y-6">
+
+  <!-- Page Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-semibold text-slate-900">
+        Customer Cases
+      </h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Manage and track customer issues and support requests.
+      </p>
+    </div>
+
+    <div class="relative">
+
+      <!-- Dropdown Button -->
+      <button
+        type="button"
+        (click)="toggleCustomerMenu()"
+        class="flex items-center gap-2 rounded-sm bg-indigo-600 px-4 py-2.5
+              text-sm font-medium text-white hover:bg-indigo-700">
+
+        Customer Case
+
+        <lucide-icon
+          [img]="ChevronDown"
+          class="h-4 w-4 transition-transform duration-200"
+          [class.rotate-180]="showCustomerMenu()"
+        />
+      </button>
+
+      <!-- Dropdown Menu -->
+      @if (showCustomerMenu()) {
+        <div
+          class="absolute right-0 top-full z-30 mt-1 w-fit rounded-md
+                border border-slate-200 bg-white py-1 shadow-lg">
+
+          <button
+            type="button"
+            (click)="openCreateCase()"
+            class="w-full whitespace-nowrap px-3 py-2 text-left
+                  text-sm hover:bg-slate-100">
+
+            <lucide-icon
+              [img]="Plus"
+              [size]="16"
+              class="mr-2 inline">
+            </lucide-icon>
+
+            New Customer Case
+          </button>
+
+          <button
+            type="button"
+            (click)="openCustomerSettings()"
+            class="w-full whitespace-nowrap px-3 py-2 text-left
+                  text-sm hover:bg-slate-100">
+
+            <lucide-icon
+              [img]="Settings"
+              [size]="16"
+              class="mr-2 inline">
+            </lucide-icon>
+
+            Customer Settings
+          </button>
+
+        </div>
+      }
+
+    </div>
+
+  </div>
+
+  <!-- Search and Filters -->
+  <div class="flex flex-wrap items-center gap-3">
+
+    <input
+      type="text"
+      placeholder="Search case number or subject..."
+      class="w-full max-w-sm rounded-sm border border-slate-300
+             px-3 py-2.5 text-sm outline-none
+             focus:border-indigo-500"
+    />
+
+    <select
+      class="rounded-sm border border-slate-300 bg-white
+             px-3 py-2.5 text-sm">
+      <option value="">All Statuses</option>
+      <option value="New">New</option>
+      <option value="Investigating">Investigating</option>
+      <option value="Solution_Provided">Solution Provided</option>
+      <option value="Pending_Reply">Pending Reply</option>
+      <option value="Reopened">Reopened</option>
+      <option value="Closed">Closed</option>
+      <option value="Cancelled">Cancelled</option>
+    </select>
+
+    <select
+      class="rounded-sm border border-slate-300 bg-white
+             px-3 py-2.5 text-sm">
+      <option value="">All Priorities</option>
+      <option value="Low">Low</option>
+      <option value="Normal">Normal</option>
+      <option value="High">High</option>
+      <option value="Urgent">Urgent</option>
+    </select>
+
+  </div>
+
+  <!-- Cases Table -->
+  <div class="overflow-x-auto rounded-sm border border-slate-200 bg-white">
+
+    <table class="w-full min-w-[1100px] text-left text-sm">
+
+      <thead class="bg-slate-50 text-xs text-slate-600">
+        <tr>
+          <th class="px-4 py-3">No.</th>
+          <th class="px-4 py-3">Case No.</th>
+          <th class="px-4 py-3">Customer</th>
+          <th class="px-4 py-3">Subject</th>
+          <th class="px-4 py-3">Assigned To</th>
+          <th class="px-4 py-3">Priority</th>
+          <th class="px-4 py-3">Reported Date</th>
+          <th class="px-4 py-3">Due Date</th>
+          <th class="px-4 py-3">Status</th>
+          <th class="px-4 py-3 text-center">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (item of cases(); track item.id; let i = $index) {
+          <tr
+            class="border-t border-slate-200 hover:bg-slate-50"
+            (dblclick)="viewCustomer(item)"
+          >
+            <td class="px-4 py-3">{{ i + 1 }}</td>
+
+            <td class="px-4 py-3 font-medium text-indigo-600">
+              {{ item.caseNo }}
+            </td>
+
+            <td class="px-4 py-3">{{ item.customerName }}</td>
+
+            <td class="px-4 py-3">{{ item.subject }}</td>
+
+            <td class="px-4 py-3">{{ item.employeeName }}</td>
+
+            <td class="px-4 py-3">
+              <span>{{ item.priority }}</span>
+            </td>
+
+            <td class="px-4 py-3">
+              {{ item.dateReported }}
+            </td>
+
+            <td class="px-4 py-3">
+              {{ item.dueDate }}
+            </td>
+
+            <td class="px-4 py-3">
+              <span>{{ item.status }}</span>
+            </td>
+
+            <td class="px-4 py-3 text-center">
+              <div class="relative inline-block">
+
+                <!-- Action Button -->
+                <button
+                  type="button"
+                  (click)="toggleListCustomerMenu(item)"
+                  class="inline-flex size-9 items-center justify-center rounded-sm
+                        text-slate-600 hover:bg-slate-100"
+                  [attr.aria-label]="'Actions for ' + item.customerName"
+                  [attr.aria-expanded]="activeMenuId() === item.id"
+                >
+                  <lucide-icon
+                    [img]="Settings"
+                    class="size-4"
+                  />
+
+                  <lucide-icon
+                    [img]="ChevronDown"
+                    class="ml-1 size-3 transition-transform duration-200"
+                    [class.rotate-180]="activeMenuId() === item.id"
+                  />
+                </button>
+
+                <!-- Dropdown Menu -->
+                @if (activeMenuId() === item.id) {
+                  <div
+                    class="absolute right-0 top-full z-30 mt-1 w-36
+                          rounded-md border border-slate-200
+                          bg-white py-1 shadow-lg"
+                  >
+                    <button
+                      type="button"
+                      (click)="viewCustomer(item)"
+                      class="w-full px-3 py-2 text-left text-sm hover:bg-slate-100"
+                    >
+                      View
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="editCustomer(item)"
+                      class="w-full px-3 py-2 text-left text-sm hover:bg-slate-100"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="deleteCustomer(item)"
+                      class="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="10" class="px-4 py-10 text-center text-slate-500">
+              No customer cases found.
+            </td>
+          </tr>
+        }
+      </tbody>
+
+    </table>
+  </div>
+
+</div>

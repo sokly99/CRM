@@ -7,7 +7,7 @@ import { Lead, LeadStatus, LeadType } from '../../models/lead.model';
 import { ThemeService } from '../../../../core/theme.service';
 import { Router } from '@angular/router';
 import { LeadCreateDrawer } from '../../components/lead-create-drawer/lead-create-drawer';
-import { Plus, ChevronDown, LucideAngularModule , Settings} from 'lucide-angular';
+import { Plus, ChevronDown, LucideAngularModule , Settings, Eye, SquarePen, Trash2} from 'lucide-angular';
 
 type SearchField = 'name' | 'industry' | 'phone';
 
@@ -30,6 +30,10 @@ export class LeadList {
   readonly Plus = Plus;
   readonly ChevronDown = ChevronDown;
   readonly Settings = Settings;
+  readonly Eye = Eye;
+  readonly SquarePen = SquarePen;
+  readonly Trash2 = Trash2;
+
   private router = inject(Router);
   readonly theme = inject(ThemeService);
   private readonly leadService = inject(LeadService);
@@ -64,8 +68,15 @@ export class LeadList {
   );
 
   showLeadMenu = signal(false);
-  showCreateDrawer = signal(false);
+  showLeadDrawer = signal(false);
+  showLeadSettingsPage = signal(false);
+  activeMenuId: number | null = null;
+  selectedLead = signal<Lead | null>(null);
 
+  toggleActionMenu(id: number): void {
+    this.activeMenuId = this.activeMenuId === id ? null : id;
+  }
+  // ===============================================================================
   createLead() {
     this.router.navigate(['/leads/new']);
   }
@@ -73,8 +84,14 @@ export class LeadList {
     console.log('New Lead:', data);
   }
   openCreateLead(): void {
-    this.showLeadMenu.set(false);
-    this.showCreateDrawer.set(true);
+    this.selectedLead.set(null);
+    this.showLeadDrawer.set(true);
+  }
+  // ===============================================================================
+
+  openLeadSettings(): void {
+    this.selectedLead.set(null);
+    this.router.navigate(['/leads/settings']);
   }
 
   toggle(id: number): void {
@@ -88,6 +105,25 @@ export class LeadList {
   toggleAll(): void {
     this.selectedIds.set(new Set(this.allSelected() ? [] : this.filtered().map(l => l.id)));
   }
+  viewLead(lead: Lead): void {
+    this.activeMenuId = null;
+    this.router.navigate(['/leads', lead.id]);
+    // Open lead details modal or navigate to details
+  }
+  // ===============================================================================
+  editLead(lead: Lead): void {
+    console.log('Selected lead:', lead);
+
+    this.activeMenuId = null;
+    this.selectedLead.set(lead);
+    this.showLeadDrawer.set(true);
+  }
+
+  // Close
+  closeLeadDrawer(): void {
+    this.showLeadDrawer.set(false);
+    this.selectedLead.set(null);
+  }
 
   remove(lead: Lead): void {
     if (confirm(`Delete ${lead.name}?`)) this.leadService.remove(lead.id);
@@ -98,6 +134,19 @@ export class LeadList {
     if (!confirm(`Delete ${rows.length} lead(s)?`)) return;
     rows.forEach(l => this.leadService.remove(l.id));
     this.selectedIds.set(new Set());
+  }
+
+  // Save
+  saveLead(data: any): void {
+    if (this.selectedLead()) {
+      // Update existing lead
+      console.log('Update:', data);
+    } else {
+      // Create new lead
+      console.log('Create:', data);
+    }
+
+    this.showLeadDrawer.set(false);
   }
 
   exportCsv(): void {

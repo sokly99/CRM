@@ -1,37 +1,36 @@
-import { Component, inject, output } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, computed, effect, input, output } from '@angular/core';
+import { LeadForm } from '../lead-form/lead-form';
+import { Lead } from '../../models/lead.model';
 
 @Component({
   selector: 'app-lead-create-drawer',
-  imports: [FormsModule, ReactiveFormsModule],
+  standalone: true,
+  imports: [LeadForm],
   templateUrl: './lead-create-drawer.html',
   styleUrl: './lead-create-drawer.css',
 })
+
 export class LeadCreateDrawer {
-  private fb = inject(FormBuilder);
 
+  lead = input<Lead | null>(null);
+
+  save = output<Lead>();
   close = output<void>();
-  create = output<any>();
 
-  leadForm = this.fb.group({
-    name: ['', Validators.required],
-    type: ['Prospect', Validators.required],
-    status: ['Pending', Validators.required],
-    industry: ['Others'],
-    source: ['Others'],
-    email: ['', Validators.email],
-    phone: [''],
-    address: [''],
-    owner: [''],
-    note: ['']
-  });
+  isEditMode = computed(() => this.lead() !== null);
 
-  onSubmit(): void {
-    if (this.leadForm.invalid) {
-      this.leadForm.markAllAsTouched();
-      return;
-    }
+  constructor() {
+    effect(() => {
+      console.log('4. Drawer received lead:', this.lead());
+      console.log('5. Drawer Edit Mode:', this.isEditMode());
+    });
+  }
 
-    this.create.emit(this.leadForm.getRawValue());
+  onSave(lead: Lead): void {
+    this.save.emit(lead);
+  }
+
+  onClose(): void {
+    this.close.emit();
   }
 }

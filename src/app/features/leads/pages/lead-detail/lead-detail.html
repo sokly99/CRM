@@ -1,0 +1,100 @@
+<header class="mb-5">
+  <h1 class="text-xl font-semibold text-slate-900">
+    View Lead Details
+  </h1>
+  <p class="mt-1 text-sm text-slate-500">
+    View and manage lead information, contacts, activities, and tasks.
+  </p>
+</header>
+
+<!-- Tabs -->
+<div class="flex gap-6 border-b border-slate-200">
+  <button
+    (click)="activeTab.set('detail')"
+    class="border-b-2 px-1 pb-3 text-sm font-medium transition-colors"
+    [class.border-indigo-600]="activeTab() === 'detail'"
+    [class.text-indigo-600]="activeTab() === 'detail'"
+    [class.border-transparent]="activeTab() !== 'detail'"
+    [class.text-slate-500]="activeTab() !== 'detail'">
+    Details
+  </button>
+
+  <button
+    (click)="activeTab.set('contact')"
+    class="border-b-2 px-1 pb-3 text-sm font-medium transition-colors"
+    [class.border-indigo-600]="activeTab() === 'contact'"
+    [class.text-indigo-600]="activeTab() === 'contact'"
+    [class.border-transparent]="activeTab() !== 'contact'"
+    [class.text-slate-500]="activeTab() !== 'contact'">
+    Contacts
+  </button>
+
+  <button
+    (click)="activeTab.set('activity')"
+    class="border-b-2 px-1 pb-3 text-sm font-medium transition-colors"
+    [class.border-indigo-600]="activeTab() === 'activity'"
+    [class.text-indigo-600]="activeTab() === 'activity'"
+    [class.border-transparent]="activeTab() !== 'activity'"
+    [class.text-slate-500]="activeTab() !== 'activity'">
+    Activities
+  </button>
+
+  <button
+    (click)="activeTab.set('task')"
+    class="border-b-2 px-1 pb-3 text-sm font-medium transition-colors"
+    [class.border-indigo-600]="activeTab() === 'task'"
+    [class.text-indigo-600]="activeTab() === 'task'"
+    [class.border-transparent]="activeTab() !== 'task'"
+    [class.text-slate-500]="activeTab() !== 'task'">
+    Tasks
+  </button>
+</div>
+
+<!-- Tab Content -->
+<div class="py-6">
+
+  @if (activeTab() === 'detail') {
+    <section class="rounded-xl border border-slate-200 bg-white p-6">
+      <h2 class="mb-4 text-base font-semibold text-slate-900">
+        Lead Information
+      </h2>
+      <p class="text-sm text-slate-500">
+        Display lead details here.
+      </p>
+    </section>
+  }
+
+  @if (activeTab() === 'contact') {
+    <section class="rounded-xl border border-slate-200 bg-white p-6">
+      <h2 class="mb-4 text-base font-semibold text-slate-900">
+        Contact Information
+      </h2>
+      <p class="text-sm text-slate-500">
+        Display contact information here.
+      </p>
+    </section>
+  }
+
+  @if (activeTab() === 'activity') {
+    <section class="rounded-xl border border-slate-200 bg-white p-6">
+      <h2 class="mb-4 text-base font-semibold text-slate-900">
+        Activities
+      </h2>
+      <p class="text-sm text-slate-500">
+        Display lead activities here.
+      </p>
+    </section>
+  }
+
+  @if (activeTab() === 'task') {
+    <section class="rounded-xl border border-slate-200 bg-white p-6">
+      <h2 class="mb-4 text-base font-semibold text-slate-900">
+        Tasks
+      </h2>
+      <p class="text-sm text-slate-500">
+        Display lead tasks here.
+      </p>
+    </section>
+  }
+
+</div>

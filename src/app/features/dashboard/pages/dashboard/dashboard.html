@@ -4,7 +4,7 @@
     @for (s of stats; track s.label) {
       <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
         <div class="flex items-center justify-between">
-          <div class="rounded-lg p-2.5" [class]="s.color">
+          <div class="rounded-sm p-2.5" [class]="s.color">
             <lucide-icon [img]="s.icon" class="h-5 w-5" />
           </div>
           <span
@@ -85,7 +85,7 @@
     <ul class="mt-4 space-y-3">
       @for (a of activities; track a.text) {
         <li class="flex items-center gap-3">
-          <div class="rounded-lg p-2.5" [class]="a.color">
+          <div class="rounded-sm p-2.5" [class]="a.color">
             <lucide-icon [img]="a.icon" class="h-4 w-4" />
           </div>
           <div class="flex-1">
