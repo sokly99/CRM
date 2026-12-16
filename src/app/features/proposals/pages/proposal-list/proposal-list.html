@@ -1,1 +1,97 @@
-<p>proposal-list works!</p>
+<div class="crm-page">
+
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold">Proposals</h1>
+      <p class="text-sm text-slate-500">{{ rows().length }} proposals found</p>
+    </div>
+    <button type="button" (click)="showForm.set(true)"
+            class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+      + New Proposal
+    </button>
+  </header>
+
+  <div class="flex flex-wrap justify-between gap-3">
+    <input type="search" placeholder="Search title or customer..." aria-label="Search proposals"
+           [value]="search()" (input)="search.set($any($event.target).value)"
+           class="w-full max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500">
+    <select aria-label="Status" (change)="status.set($any($event.target).value)"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ s }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="crm-card">
+    <table class="crm-table">
+      <thead>
+        <tr>
+          <th>Proposal No.</th><th>Title</th><th>Customer</th><th>Estimated Price</th>
+          <th>Created</th><th>Valid Until</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of rows(); track p.id) {
+          <tr>
+            <td class="font-medium text-blue-600">PRO-{{ p.id }}</td>
+            <td class="font-medium">{{ p.title }}</td>
+            <td>{{ p.customer }}</td>
+            <td>{{ p.amount | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+            <td>{{ p.createdDate | date: 'MMM d, y' }}</td>
+            <td>{{ p.validUntil | date: 'MMM d, y' }}</td>
+            <td><span class="rounded-full px-2.5 py-1 text-xs font-medium" [class]="badge[p.status]">{{ p.status }}</span></td>
+            <td><a [routerLink]="['/proposals', p.id]" class="font-medium text-blue-600 hover:underline">View</a></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="8" class="py-10! text-center text-slate-500">No proposals found.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (showForm()) {
+  <div class="fixed inset-0 z-50 flex overflow-y-auto bg-black/40 p-4">
+    <form (ngSubmit)="create()" class="m-auto w-full max-w-lg space-y-4 rounded-xl bg-white p-6 shadow-xl">
+      <h2 class="text-lg font-semibold">New Proposal</h2>
+
+      <label class="block text-sm font-medium text-slate-700">Title *
+        <input name="title" [(ngModel)]="form.title" required
+               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5">
+      </label>
+
+      <label class="block text-sm font-medium text-slate-700">Deal *
+        <select name="dealId" [ngModel]="form.dealId" (ngModelChange)="chooseDeal($event)"
+                class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5">
+          <option [ngValue]="0" disabled>Choose a deal</option>
+          @for (d of deals(); track d.id) {
+            <option [ngValue]="d.id">{{ d.title }} ({{ d.customer }})</option>
+          }
+        </select>
+      </label>
+
+      <div class="grid grid-cols-2 gap-4">
+        <label class="block text-sm font-medium text-slate-700">Estimated Price ($) *
+          <input type="number" name="amount" [(ngModel)]="form.amount" min="1" required
+                 class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5">
+        </label>
+        <label class="block text-sm font-medium text-slate-700">Valid Until *
+          <input type="date" name="validUntil" [(ngModel)]="form.validUntil" required
+                 class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5">
+        </label>
+      </div>
+
+      <label class="block text-sm font-medium text-slate-700">Project Description
+        <textarea name="description" [(ngModel)]="form.description" rows="3"
+                  class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5"></textarea>
+      </label>
+
+      <div class="flex justify-end gap-3">
+        <button type="button" (click)="close()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm">Cancel</button>
+        <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white">Create</button>
+      </div>
+    </form>
+  </div>
+}

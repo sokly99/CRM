@@ -2,7 +2,7 @@ import { CustomerService } from "./../../data-access/customer.service";
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Customer } from "../../models/customers.model";
-import { ChevronDown, LucideAngularModule, Plus, Settings } from "lucide-angular";
+import { ChevronDown, Eye, LucideAngularModule, Plus, Search, Settings, SquarePen, Trash2 } from "lucide-angular";
 
 @Component({
   selector: 'app-customer-list',
@@ -14,6 +14,10 @@ export class CustomerList implements OnInit {
   readonly ChevronDown = ChevronDown;
   readonly Plus = Plus;
   readonly Settings = Settings;
+  readonly Eye = Eye;
+  readonly SquarePen = SquarePen;
+  readonly Trash2 = Trash2;
+  readonly Search = Search;
   private router = inject(Router);
   private customerService = inject(CustomerService);
 
@@ -31,6 +35,7 @@ export class CustomerList implements OnInit {
   selectedCustomer = signal<Customer | null>(null);
 
   activeMenuId = signal<string | null>(null);
+  searchField = signal<'subject' | 'caseNumber'>('subject');
 
 
   // Load cases from service
@@ -56,23 +61,17 @@ export class CustomerList implements OnInit {
   }
     // Filter cases
   filtered = computed(() => {
-    const search = this.searchTerm().toLowerCase();
+    const search = this.searchTerm().trim().toLowerCase();
     const status = this.selectedStatus();
     const priority = this.selectedPriority();
+    const field = this.searchField();
 
     return this.cases().filter(item => {
-      const matchesSearch =
-        item.caseNo.toLowerCase().includes(search) ||
-        item.subject.toLowerCase().includes(search) ||
-        item.customerName.toLowerCase().includes(search);
+      const text = field === 'caseNumber' ? item.caseNo : item.subject;
 
-      const matchesStatus =
-        !status || item.status === status;
-
-      const matchesPriority =
-        !priority || item.priority === priority;
-
-      return matchesSearch && matchesStatus && matchesPriority;
+      return text.toLowerCase().includes(search)
+        && (!status || item.status === status)
+        && (!priority || item.priority === priority);
     });
   });
 
@@ -100,8 +99,10 @@ export class CustomerList implements OnInit {
     this.router.navigate(['/customers/create']);
   }
   openCustomerSettings(): void {
+
     this.selectedCustomer.set(null);
     this.router.navigate(['/customers/settings']);
+    console.log('Open Customer settings');
   }
   // ==============================================================
   viewCustomer(customer: Customer) {

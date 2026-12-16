@@ -14,11 +14,11 @@ export const CUSTOMER_ROUTES: Routes = [
     component: CustomerFormPage,
   },
   {
-    path: ':id',
-    component: CustomerDetail,
+    path: 'settings',
+    component: CustomerSettings,
   },
   {
-    path: 'settings',
-    component: CustomerSettings
+    path: ':id',
+    component: CustomerDetail,
   }
 ];

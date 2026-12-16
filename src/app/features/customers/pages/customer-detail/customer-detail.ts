@@ -1,138 +1,41 @@
+import { History } from "./components/history/history";
 import { Component, computed, signal } from '@angular/core';
-import { ChevronDown, LucideAngularModule, Plus } from 'lucide-angular';
+import { Cancel } from './components/cancel/cancel';
+import { Close } from './components/close/close';
 import { Details } from './components/details/details';
 import { Investigation } from './components/investigation/investigation';
+import { Reopen } from './components/reopen/reopen';
 import { Resolution } from './components/resolution/resolution';
 import { WaitCustomerReply } from './components/wait-customer-reply/wait-customer-reply';
-import { Reopen } from './components/reopen/reopen';
-import { Close } from './components/close/close';
-import { Cancel } from './components/cancel/cancel';
-import { History } from './components/history/history';
 
-type CustomerDetailTab = 'details' | 'investigation' | 'resolution' | 'wait-customer-reply'|
-                          'reopen' | 'close' | 'cancel' | 'history'
+const TABS = [
+  { id: 'details',             label: 'Details',             action: 'Edit Details' },
+  { id: 'investigation',       label: 'Investigation',       action: '+ Add Investigation' },
+  { id: 'resolution',          label: 'Resolution',          action: '+ Add Resolution' },
+  { id: 'wait-customer-reply', label: 'Wait Customer Reply', action: '+ Request Reply' },
+  { id: 'reopen',              label: 'Reopen',              action: 'Reopen Case' },
+  { id: 'close',               label: 'Close',               action: 'Close Case' },
+  { id: 'cancel',              label: 'Cancel',              action: 'Cancel Case' },
+  { id: 'history',             label: 'History',             action: '' },
+] as const;
+
+type CustomerDetailTab = (typeof TABS)[number]['id'];
 
 @Component({
   selector: 'app-customer-detail',
   imports: [Details, Investigation, Resolution, WaitCustomerReply,
-            Reopen, Close, Cancel, History, LucideAngularModule],
+            Reopen, Close, Cancel, History],
   templateUrl: './customer-detail.html',
   styleUrl: './customer-detail.css',
 })
 export class CustomerDetail {
-  readonly Plus = Plus;
-  readonly ChevronDown = ChevronDown;
+  readonly tabs = TABS;
 
   activeTab = signal<CustomerDetailTab>('details');
-  showActionMenu = signal(false);
+  current = computed(() => TABS.find(t => t.id === this.activeTab())!);
 
-  pageTitle = computed(() => {
-    switch (this.activeTab()) {
-      case 'details':
-        return 'Details';
-      case 'investigation':
-        return 'Investigation';
-      case 'resolution':
-        return 'Resolution';
-      case 'wait-customer-reply':
-        return 'Wait Customer Reply';
-      case 'reopen':
-        return 'Reopen';
-      case 'close':
-        return 'Close';
-      case 'cancel':
-        return 'Cancel';
-      case 'history':
-        return 'History';
-    }
-  });
-  actionLabel = computed(() => {
-    switch (this.activeTab()) {
-      case 'details':
-        return 'Details';
-      case 'investigation':
-        return 'Investigation';
-      case 'resolution':
-        return 'Resolution';
-      case 'wait-customer-reply':
-        return 'Wait Customer Reply';
-      case 'reopen':
-        return 'Reopen';
-      case 'close':
-        return 'Close';
-      case 'cancel':
-        return 'Cancel';
-      case 'history':
-        return 'History';
-    }
-  });
-
-  toggleActionMenu(): void {
-    this.showActionMenu.update(value => !value);
-  }
-  openCreate(): void {
-    this.showActionMenu.set(false);
-
-    switch (this.activeTab()) {
-
-      case 'details':
-        this.openEditDetails();
-        break;
-
-      case 'investigation':
-        this.addInvestigation();
-        break;
-
-      case 'resolution':
-        this.addResolution();
-        break;
-
-      case 'wait-customer-reply':
-        this.addCustomerReplyRequest();
-        break;
-
-      case 'reopen':
-        this.reopenCase();
-        break;
-
-      case 'close':
-        this.closeCase();
-        break;
-
-      case 'cancel':
-        this.cancelCase();
-        break;
-
-      case 'history':
-        // No create action for history
-        break;
-    }
-  }
-  openEditDetails(): void {
-    console.log('Edit Customer Details');
-  }
-
-  addInvestigation(): void {
-    console.log('Add Investigation');
-  }
-
-  addResolution(): void {
-    console.log('Add Resolution');
-  }
-
-  addCustomerReplyRequest(): void {
-    console.log('Add Customer Reply Request');
-  }
-
-  reopenCase(): void {
-    console.log('Reopen Customer Case');
-  }
-
-  closeCase(): void {
-    console.log('Close Customer Case');
-  }
-
-  cancelCase(): void {
-    console.log('Cancel Customer Case');
+  runAction(): void {
+    // Replace with your real logic for each tab
+    console.log(this.current().action);
   }
 }

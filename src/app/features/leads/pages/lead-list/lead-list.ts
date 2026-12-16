@@ -138,15 +138,15 @@ export class LeadList {
 
   // Save
   saveLead(data: any): void {
-    if (this.selectedLead()) {
-      // Update existing lead
-      console.log('Update:', data);
+    const lead = this.selectedLead();
+
+    if (lead) {
+      this.leadService.update(lead.id, data);
     } else {
-      // Create new lead
-      console.log('Create:', data);
+      this.leadService.add(data);
     }
 
-    this.showLeadDrawer.set(false);
+    this.closeLeadDrawer();
   }
 
   exportCsv(): void {

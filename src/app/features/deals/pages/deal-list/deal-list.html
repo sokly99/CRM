@@ -1,1 +1,245 @@
-<p>deal-list works!</p>
+<div class="rounded-2xl bg-blue-50 p-4">
+
+  <!-- Header -->
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2563eb] text-white">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
+          <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" />
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold tracking-tight text-neutral-900">Deals</h1>
+      <span class="text-sm text-neutral-500">
+        • {{ totalDeals() }} deals · ${{ pipelineValue().toLocaleString() }} pipeline ·
+        {{ wonDeals() }} won · {{ lostDeals() }} lost
+      </span>
+    </div>
+
+    <div class="flex gap-2">
+      <a routerLink="/deals/pipeline"
+         class="rounded-lg bg-white px-4 py-2.5 text-sm text-neutral-700 shadow-sm hover:bg-neutral-50">
+        Pipeline View
+      </a>
+      <button type="button" (click)="openCreateModal()"
+              class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+        + Add New Deal
+      </button>
+    </div>
+  </div>
+
+  <!-- Panel -->
+  <div class="rounded-xl bg-slate-50 p-2">
+
+    <!-- Toolbar -->
+    <div class="flex flex-wrap items-center gap-2 px-2 py-2 text-sm text-neutral-700">
+      <button type="button" (click)="showFilters.set(!showFilters())"
+              [attr.aria-expanded]="showFilters()"
+              class="rounded-lg px-3 py-1.5 hover:bg-white">
+        ☰ Filter
+      </button>
+
+      <span class="h-4 w-px bg-neutral-200"></span>
+
+      <label class="flex items-center gap-1 rounded-lg px-3 py-1.5 hover:bg-white">
+        ⇅ Sort
+        <select (change)="sortBy.set($any($event.target).value)"
+                class="bg-transparent text-neutral-500 outline-none">
+          <option value="none">Default</option>
+          <option value="value">Highest value</option>
+          <option value="date">Closing soonest</option>
+        </select>
+      </label>
+
+      <span class="ml-auto text-neutral-500">
+        @if (selectedIds().size) { {{ selectedIds().size }} selected · }
+        {{ filteredDeals().length }} deals found
+      </span>
+    </div>
+
+    @if (showFilters()) {
+      <div class="flex flex-wrap gap-2 px-2 pb-3">
+        <input type="text" placeholder="Search deal or customer..."
+               [value]="searchTerm()"
+               (input)="searchTerm.set($any($event.target).value)"
+               class="w-full max-w-xs rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#2563eb]">
+
+        <select (change)="selectedStage.set($any($event.target).value)"
+                class="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none">
+          <option value="All" [selected]="selectedStage() === 'All'">All Stages</option>
+          @for (stage of stages; track stage) {
+            <option [value]="stage" [selected]="selectedStage() === stage">{{ stage }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <!-- Table -->
+    <div class="max-h-[70vh] overflow-auto rounded-xl border border-neutral-200 bg-white">
+      <table class="w-full min-w-[900px] text-left text-sm">
+
+        <thead class="sticky top-0 z-10 bg-white">
+          <tr class="text-neutral-400 shadow-[0_1px_0_#e5e5e5]">
+            <th class="w-12 px-5 py-4">
+              <input type="checkbox" aria-label="Select all deals"
+                     [checked]="allSelected()" (change)="toggleAll()"
+                     class="h-4 w-4 accent-[#2563eb]">
+            </th>
+            <th class="px-3 py-4 font-normal">Title</th>
+            <th class="px-3 py-4 font-normal">Customer</th>
+            <th class="px-3 py-4 font-normal">Value</th>
+            <th class="px-3 py-4 font-normal">People</th>
+            <th class="px-3 py-4 font-normal">Stage</th>
+            <th class="px-3 py-4 font-normal">Closing Date</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (deal of sortedDeals(); track deal.id) {
+            <tr class="text-neutral-800 hover:bg-neutral-50">
+              <td class="px-5 py-3">
+                <input type="checkbox" [attr.aria-label]="'Select ' + deal.title"
+                       [checked]="selectedIds().has(deal.id)" (change)="toggle(deal.id)"
+                       class="h-4 w-4 accent-[#2563eb]">
+              </td>
+
+              <td class="whitespace-nowrap px-3 py-3">
+                <a [routerLink]="['/deals', deal.id]" class="hover:underline">
+                  {{ deal.title }}
+                </a>
+              </td>
+
+              <td class="whitespace-nowrap px-3 py-3">
+                <div class="flex items-center gap-2">
+                  <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-neutral-900 text-[10px] font-semibold text-white">
+                    {{ initials(deal.customer) }}
+                  </span>
+                  {{ deal.customer }}
+                </div>
+              </td>
+
+              <td class="px-3 py-3">${{ deal.value.toLocaleString() }}</td>
+
+              <td class="whitespace-nowrap px-3 py-3">
+                <div class="flex items-center gap-2">
+                  <span class="flex h-7 w-7 items-center justify-center rounded-full bg-blue-100 text-[10px] font-semibold text-blue-700">
+                    {{ initials(deal.assignedTo) }}
+                  </span>
+                  {{ deal.assignedTo }}
+                </div>
+              </td>
+
+              <td class="px-3 py-3">
+                <div class="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1 shadow-sm">
+                  <span class="h-1.5 w-1.5 rounded-full"
+                        [class.bg-neutral-500]="deal.stage === 'Discovery'"
+                        [class.bg-purple-500]="deal.stage === 'Proposal'"
+                        [class.bg-teal-500]="deal.stage === 'Negotiation'"
+                        [class.bg-blue-500]="deal.stage === 'Won'"
+                        [class.bg-red-500]="deal.stage === 'Lost'"></span>
+                  <select [attr.aria-label]="'Stage of ' + deal.title"
+                          (change)="changeStage(deal.id, $any($event.target).value)"
+                          class="appearance-none bg-transparent text-xs outline-none">
+                    @for (stage of stages; track stage) {
+                      <option [value]="stage" [selected]="deal.stage === stage">{{ stage }}</option>
+                    }
+                  </select>
+                </div>
+              </td>
+
+              <td class="whitespace-nowrap px-3 py-3">
+                {{ deal.expectedClosingDate | date: 'MMM d, y' }}
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="px-5 py-12 text-center">
+                <p class="font-medium text-neutral-600">No deals found</p>
+                <p class="mt-1 text-xs text-neutral-400">Try changing your search or filter.</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- Create Deal Modal -->
+@if (showCreateModal()) {
+  <div class="fixed inset-0 z-40 bg-black/40"></div>
+
+  <div class="fixed inset-0 z-50 flex justify-center overflow-y-auto p-4"
+       (click)="closeCreateModal()">
+    <div class="my-auto h-fit w-full max-w-xl rounded-xl bg-white p-6 shadow-xl"
+         (click)="$event.stopPropagation()">
+
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-neutral-900">Create Deal</h2>
+          <p class="mt-1 text-sm text-neutral-500">Add a new sales opportunity.</p>
+        </div>
+        <button type="button" (click)="closeCreateModal()" aria-label="Close"
+                class="text-xl text-neutral-400 hover:text-neutral-700">&times;</button>
+      </div>
+
+      <form (ngSubmit)="createDeal()" class="space-y-4">
+        <label class="block text-sm font-medium text-neutral-700">
+          Deal Title *
+          <input type="text" name="title" [(ngModel)]="newDeal.title" required
+                 placeholder="e.g. Website Development"
+                 class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+        </label>
+
+        <label class="block text-sm font-medium text-neutral-700">
+          Customer *
+          <input type="text" name="customer" [(ngModel)]="newDeal.customer" required
+                 placeholder="Customer name"
+                 class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+        </label>
+
+        <div class="grid grid-cols-2 gap-4">
+          <label class="block text-sm font-medium text-neutral-700">
+            Deal Value ($) *
+            <input type="number" name="value" [(ngModel)]="newDeal.value" min="1" required
+                   class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+          </label>
+
+          <label class="block text-sm font-medium text-neutral-700">
+            Expected Closing *
+            <input type="date" name="expectedClosingDate" [(ngModel)]="newDeal.expectedClosingDate" required
+                   class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+          </label>
+        </div>
+
+        <label class="block text-sm font-medium text-neutral-700">
+          Assigned Staff *
+          <input type="text" name="assignedTo" [(ngModel)]="newDeal.assignedTo" required
+                 placeholder="Staff name"
+                 class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+        </label>
+
+        <label class="block text-sm font-medium text-neutral-700">
+          Deal Stage
+          <select name="stage" [(ngModel)]="newDeal.stage"
+                  class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+            @for (stage of stages; track stage) {
+              <option [value]="stage">{{ stage }}</option>
+            }
+          </select>
+        </label>
+
+        <div class="flex justify-end gap-3 border-t border-neutral-100 pt-5">
+          <button type="button" (click)="closeCreateModal()"
+                  class="rounded-lg border border-neutral-300 px-4 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
+            Cancel
+          </button>
+          <button type="submit"
+                  class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+            Create Deal
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

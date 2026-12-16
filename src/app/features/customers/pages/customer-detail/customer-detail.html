@@ -1,147 +1,39 @@
-<!-- Tabs Navigation -->
-<div class="flex gap-6 border-b">
-  <button
-    (click)="activeTab.set('details')"
-    class="border-b-2 px-1 pb-3 text-sm font-medium"
-    [class.border-indigo-600]="activeTab() === 'details'"
-    [class.text-indigo-600]="activeTab() === 'details'"
-    [class.border-transparent]="activeTab() !== 'details'">
-    Details
-  </button>
+<div class="rounded-2xl bg-blue-50 p-4">
 
-  <button
-    (click)="activeTab.set('investigation')"
-    class="border-b-2 px-1 pb-3 text-sm font-medium"
-    [class.border-indigo-600]="activeTab() === 'investigation'"
-    [class.text-indigo-600]="activeTab() === 'investigation'"
-    [class.border-transparent]="activeTab() !== 'investigation'">
-    Investigation
-  </button>
-
-  <button
-    (click)="activeTab.set('resolution')"
-    class="border-b-2 px-1 pb-3 text-sm font-medium"
-    [class.border-indigo-600]="activeTab() === 'resolution'"
-    [class.text-indigo-600]="activeTab() === 'resolution'"
-    [class.border-transparent]="activeTab() !== 'resolution'">
-    Resolution
-  </button>
-
-  <button
-    (click)="activeTab.set('wait-customer-reply')"
-    class="border-b-2 px-1 pb-3 text-sm font-medium"
-    [class.border-indigo-600]="activeTab() === 'wait-customer-reply'"
-    [class.text-indigo-600]="activeTab() === 'wait-customer-reply'"
-    [class.border-transparent]="activeTab() !== 'wait-customer-reply'">
-    Wait Customer Reply
-  </button>
-
-  <button
-    (click)="activeTab.set('reopen')"
-    class="border-b-2 px-1 pb-3 text-sm font-medium"
-    [class.border-indigo-600]="activeTab() === 'reopen'"
-    [class.text-indigo-600]="activeTab() === 'reopen'"
-    [class.border-transparent]="activeTab() !== 'reopen'">
-    Reopen
-  </button>
-
-  <button
-    (click)="activeTab.set('close')"
-    class="border-b-2 px-1 pb-3 text-sm font-medium"
-    [class.border-indigo-600]="activeTab() === 'close'"
-    [class.text-indigo-600]="activeTab() === 'close'"
-    [class.border-transparent]="activeTab() !== 'close'">
-    Close
-  </button>
-
-  <button
-    (click)="activeTab.set('cancel')"
-    class="border-b-2 px-1 pb-3 text-sm font-medium"
-    [class.border-indigo-600]="activeTab() === 'cancel'"
-    [class.text-indigo-600]="activeTab() === 'cancel'"
-    [class.border-transparent]="activeTab() !== 'cancel'">
-    Cancel
-  </button>
-
-  <button
-    (click)="activeTab.set('history')"
-    class="border-b-2 px-1 pb-3 text-sm font-medium"
-    [class.border-indigo-600]="activeTab() === 'history'"
-    [class.text-indigo-600]="activeTab() === 'history'"
-    [class.border-transparent]="activeTab() !== 'history'">
-    History
-  </button>
-</div>
-
-
-<!-- Dynamic Tab Header -->
-<div class="mt-6 flex items-center justify-between">
-
-  <h2 class="text-lg font-semibold text-gray-900">
-    {{ pageTitle() }}
-  </h2>
-
-  <div class="relative inline-block">
-    <button
-      type="button"
-      (click)="toggleActionMenu()"
-      class="flex items-center rounded-sm bg-indigo-600 px-2 py-1 text-white">
-
-      <span>{{ actionLabel() }}</span>
-
-      <span class="ml-2 flex h-4 w-4 shrink-0 items-center justify-center">
-        <lucide-icon
-          [img]="ChevronDown"
-          class="h-4 w-4 transition-transform duration-200"
-          [class.rotate-180]="showActionMenu()"
-        />
-      </span>
-    </button>
-
-    @if (showActionMenu()) {
-      <div class="absolute right-0 top-full z-30 min-w-full bg-slate-200">
-        <button
-          type="button"
-          (click)="openCreate()"
-          class="w-full whitespace-nowrap justify-center text-left text-sm border-gray-400">
-          {{ actionLabel() }}
-        </button>
-      </div>
+  <nav class="flex gap-1 overflow-x-auto rounded-xl bg-white p-1">
+    @for (tab of tabs; track tab.id) {
+      <button type="button" (click)="activeTab.set(tab.id)"
+              class="whitespace-nowrap rounded-lg px-4 py-2 text-sm"
+              [class]="activeTab() === tab.id
+                ? 'bg-blue-100 font-medium text-neutral-900'
+                : 'text-neutral-500 hover:bg-neutral-50'">
+        {{ tab.label }}
+      </button>
     }
-  </div>
-</div>
+  </nav>
 
-<!-- Tab Content -->
-<div class="mt-5">
-  @if (activeTab() === 'details') {
-    <app-details />
-  }
+  <section class="mt-3 rounded-xl border border-neutral-200 bg-white p-5">
+    <div class="mb-5 flex items-center justify-between gap-3">
+      <h2 class="text-lg font-semibold text-neutral-900">{{ current().label }}</h2>
 
-  @if (activeTab() === 'investigation') {
-    <app-investigation />
-  }
+      @if (current().action) {
+        <button type="button" (click)="runAction()"
+                class="rounded-lg px-4 py-2 text-sm font-medium text-white"
+                [class]="activeTab() === 'cancel' ? 'bg-red-600' : 'bg-neutral-800'">
+          {{ current().action }}
+        </button>
+      }
+    </div>
 
-  @if (activeTab() === 'resolution') {
-    <app-resolution />
-  }
-
-  @if (activeTab() === 'wait-customer-reply') {
-    <app-wait-customer-reply />
-  }
-
-  @if (activeTab() === 'reopen') {
-    <app-reopen />
-  }
-
-  @if (activeTab() === 'close') {
-    <app-close />
-  }
-
-  @if (activeTab() === 'cancel') {
-    <app-cancel />
-  }
-
-  @if (activeTab() === 'history') {
-    <app-history />
-  }
+    @switch (activeTab()) {
+      @case ('details') { <app-details /> }
+      @case ('investigation') { <app-investigation /> }
+      @case ('resolution') { <app-resolution /> }
+      @case ('wait-customer-reply') { <app-wait-customer-reply /> }
+      @case ('reopen') { <app-reopen /> }
+      @case ('close') { <app-close /> }
+      @case ('cancel') { <app-cancel /> }
+      @case ('history') { <app-history /> }
+    }
+  </section>
 </div>

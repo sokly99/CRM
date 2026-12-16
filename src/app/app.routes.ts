@@ -17,8 +17,8 @@ export const routes: Routes = [
       {
         path: 'deals',
         title: 'Deals',
-        loadComponent: () =>
-            import('./features/deals/pages/deal-list/deal-list').then(m => m.DealList)
+        loadChildren: () =>
+            import('./features/deals/deals.route').then(m => m.DEAL_ROUTES),
       },
       {
         path: 'customers',

@@ -14,8 +14,4 @@ export const LEADS_ROUTES: Routes = [
     path: ':id',
     component: LeadDetail,
   },
-  // {
-  //   path: ':id/edit',
-
-  // }
 ];

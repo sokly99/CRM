@@ -1,0 +1,185 @@
+<div class="rounded-2xl bg-blue-50 p-4">
+
+  <a routerLink="/deals" class="mb-3 inline-block text-sm text-neutral-500 hover:text-neutral-900">
+    ← Back to Deals
+  </a>
+
+  @if (deal(); as deal) {
+
+    <!-- Header -->
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2563eb] text-white">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
+            <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-neutral-900">{{ deal.title }}</h1>
+          <p class="text-sm text-neutral-500">#{{ deal.id }} · {{ deal.customer }}</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        @if (deal.stage !== 'Won') {
+          <button type="button" (click)="setStage('Won')"
+                  class="rounded-lg bg-white px-3 py-2 text-sm text-green-700 shadow-sm hover:bg-green-50">✓ Won</button>
+        }
+        @if (deal.stage !== 'Lost') {
+          <button type="button" (click)="showLostForm.set(true)"
+                  class="rounded-lg bg-white px-3 py-2 text-sm text-red-600 shadow-sm hover:bg-red-50">✕ Lost</button>
+        }
+        <button type="button" (click)="openTab('Tasks')"
+                class="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700">+ New Task</button>
+        <span class="rounded-lg bg-blue-100 px-3 py-2 font-semibold text-neutral-900">${{ deal.value.toLocaleString() }}</span>
+        <div class="grid h-12 w-12 place-items-center rounded-full"
+             [style.background]="'conic-gradient(#2563eb ' + chance() + '%, #e5e5e5 0)'"
+             [attr.aria-label]="'Win chance ' + chance() + '%'">
+          <span class="grid h-9 w-9 place-items-center rounded-full bg-blue-50 text-xs text-neutral-600">{{ chance() }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-2 rounded-xl bg-slate-50 p-2">
+
+      <!-- Lost reason form -->
+      @if (showLostForm()) {
+        <div class="rounded-xl border border-red-200 bg-white p-4">
+          <label class="block text-sm font-medium text-neutral-700">
+            Why was this deal lost?
+            <input type="text" placeholder="e.g. Budget constraints"
+                   [value]="lostReason()"
+                   (input)="lostReason.set($any($event.target).value)"
+                   (keydown.enter)="confirmLost()"
+                   class="mt-2 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm font-normal outline-none focus:border-red-400">
+          </label>
+          <div class="mt-3 flex justify-end gap-2">
+            <button type="button" (click)="cancelLost()"
+                    class="rounded-lg border border-neutral-300 px-4 py-2 text-sm text-neutral-600">
+              Cancel
+            </button>
+            <button type="button" (click)="confirmLost()" [disabled]="!lostReason().trim()"
+                    class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
+              Confirm Lost
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- Stage bar -->
+      <div class="flex overflow-x-auto rounded-full border border-neutral-200 bg-white p-1">
+        @for (step of steps; track step) {
+          <button type="button" (click)="setStage(step)"
+                  [attr.aria-current]="deal.stage === step ? 'step' : null"
+                  class="flex-1 whitespace-nowrap py-2 pl-6 pr-4 text-sm font-medium [clip-path:polygon(0_0,calc(100%-12px)_0,100%_50%,calc(100%-12px)_100%,0_100%,12px_50%)] first:rounded-l-full"
+                  [class]="$index <= currentStep() ? 'bg-blue-100 text-blue-800' : 'bg-slate-50 text-neutral-500'">
+            {{ $index <= currentStep() ? '✓' : '+' }} {{ step }}
+          </button>
+        }
+      </div>
+
+      @if (deal.stage === 'Lost') {
+        <p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+          Lost{{ deal.lostReason ? ': ' + deal.lostReason : '' }}
+        </p>
+      }
+
+      <div class="grid gap-2 md:grid-cols-[200px_1fr]">
+
+        <!-- Side menu -->
+        <nav class="flex gap-1 self-start rounded-xl border border-neutral-200 bg-white p-2 md:flex-col">
+          @for (name of tabs; track name) {
+            <button type="button" (click)="openTab(name)"
+                    class="rounded-lg px-4 py-2 text-left text-sm"
+                    [class]="tab() === name ? 'bg-blue-100 font-medium text-neutral-900' : 'text-neutral-500 hover:bg-neutral-50'">
+              {{ name }}
+            </button>
+          }
+        </nav>
+
+        <!-- Content -->
+        <section class="rounded-xl border border-neutral-200 bg-white p-5">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-neutral-900">{{ tab() }}</h2>
+            @if (tab() === 'Details' && !draft()) {
+              <button type="button" (click)="startEdit()"
+                      class="text-sm text-blue-700 hover:underline">✎ Edit Details</button>
+            }
+          </div>
+
+          @if (tab() === 'Details') {
+            @if (draft(); as d) {
+              <form (ngSubmit)="saveEdit()" class="grid gap-3 sm:grid-cols-2">
+                <label class="text-sm text-neutral-500">Title
+                  <input name="title" [(ngModel)]="d.title" required class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900">
+                </label>
+                <label class="text-sm text-neutral-500">Customer
+                  <input name="customer" [(ngModel)]="d.customer" required class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900">
+                </label>
+                <label class="text-sm text-neutral-500">Value ($)
+                  <input type="number" name="value" [(ngModel)]="d.value" min="1" required class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900">
+                </label>
+                <label class="text-sm text-neutral-500">Close Date
+                  <input type="date" name="date" [(ngModel)]="d.expectedClosingDate" required class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900">
+                </label>
+                <label class="text-sm text-neutral-500">Assigned To
+                  <input name="assignedTo" [(ngModel)]="d.assignedTo" required class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900">
+                </label>
+                <div class="flex justify-end gap-2 sm:col-span-2">
+                  <button type="button" (click)="draft.set(null)" class="rounded-lg border border-neutral-300 px-4 py-2 text-sm text-neutral-600">Cancel</button>
+                  <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">Save</button>
+                </div>
+              </form>
+            } @else {
+              <dl class="grid gap-3 md:grid-cols-2">
+                <div class="grid grid-cols-[110px_1fr] content-start gap-y-4 rounded-xl border border-neutral-200 p-4 text-sm">
+                  <dt class="text-neutral-400">Title</dt><dd>{{ deal.title }}</dd>
+                  <dt class="text-neutral-400">Status</dt>
+                  <dd>
+                    <span class="rounded-md px-2 py-1 text-xs font-medium"
+                          [class]="deal.stage === 'Won' ? 'bg-green-100 text-green-800' : deal.stage === 'Lost' ? 'bg-red-100 text-red-800' : 'bg-orange-100 text-orange-800'">
+                      {{ deal.stage === 'Won' || deal.stage === 'Lost' ? deal.stage : 'Open' }}
+                    </span>
+                  </dd>
+                  <dt class="text-neutral-400">Deal value</dt><dd class="font-semibold">${{ deal.value.toLocaleString() }}</dd>
+                  <dt class="text-neutral-400">Close date</dt><dd>{{ deal.expectedClosingDate | date: 'MMM d, y' }}</dd>
+                </div>
+                <div class="grid grid-cols-[110px_1fr] content-start gap-y-4 rounded-xl border border-neutral-200 p-4 text-sm">
+                  <dt class="text-neutral-400">Customer</dt><dd>{{ deal.customer }}</dd>
+                  <dt class="text-neutral-400">Assigned to</dt><dd>{{ deal.assignedTo }}</dd>
+                  <dt class="text-neutral-400">Stage</dt><dd>{{ deal.stage }}</dd>
+                </div>
+              </dl>
+            }
+          } @else {
+            <div class="mb-4 flex gap-2">
+              <input [value]="newText()" (input)="newText.set($any($event.target).value)"
+                     (keydown.enter)="addItem()"
+                     [placeholder]="tab() === 'Tasks' ? 'e.g. Call the customer on Friday' : 'Write a note'"
+                     [attr.aria-label]="'New item in ' + tab()"
+                     class="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-[#2563eb]">
+              <button type="button" (click)="addItem()" class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white">Add</button>
+            </div>
+
+            @for (item of items(); track item.id) {
+              <label class="flex items-center gap-3 border-t border-neutral-100 py-3 text-sm">
+                @if (item.type === 'task') {
+                  <input type="checkbox" [checked]="item.done" (change)="toggleTask(item.id)" class="h-4 w-4 accent-[#2563eb]">
+                }
+                <span [class.line-through]="item.done" [class.text-neutral-400]="item.done">{{ item.text }}</span>
+              </label>
+            } @empty {
+              <p class="py-6 text-center text-sm text-neutral-400">Nothing here yet.</p>
+            }
+          }
+        </section>
+      </div>
+    </div>
+
+  } @else {
+    <div class="rounded-xl bg-white p-12 text-center">
+      <p class="font-medium text-neutral-700">Deal not found</p>
+      <p class="mt-1 text-sm text-neutral-400">It may have been removed.</p>
+    </div>
+  }
+</div>

@@ -1,38 +1,26 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
-/*
-@custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --page: #f1f5f9;
-  --card: #ffffff;
-  --field: #f8fafc;
-  --line: #e2e8f0;
-  --ink: #111827;
-  --muted: #4b5563;
-  color-scheme: light;
+@layer components {
+  .crm-page {
+    @apply space-y-5 rounded-2xl bg-blue-50 p-4 text-slate-900;
+  }
+
+  .crm-card {
+    @apply min-h-72 overflow-x-auto rounded-xl border border-blue-100 bg-white;
+  }
+
+  .crm-table {
+    @apply w-full min-w-275 border-collapse text-left text-[13px];
+
+    & th { @apply bg-blue-100 px-3 py-3 text-xs font-semibold text-blue-900; }
+    & td { @apply px-3 py-3.5; }
+    & tbody tr { @apply border-t border-slate-200 transition-colors hover:bg-blue-50; }
+    & tr > :first-child { @apply pl-4; }
+    & tr > :last-child { @apply pr-4; }
+  }
+  .crm-panel {
+    @apply rounded-xl border border-blue-100 bg-white p-5;
+  }
 }
-
-.dark {
-  --page: #030712;
-  --card: #111827;
-  --field: #1f2937;
-  --line: #374151;
-  --ink: #f9fafb;
-  --muted: #9ca3af;
-  color-scheme: dark;
-}
-
-@theme inline {
-  --color-page: var(--page);
-  --color-card: var(--card);
-  --color-field: var(--field);
-  --color-line: var(--line);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-}
-
-body {
-  @apply bg-page text-ink;
-} */

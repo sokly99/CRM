@@ -1,0 +1,97 @@
+<div class="rounded-2xl bg-blue-50 p-4">
+
+  <!-- Header -->
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2563eb] text-white">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
+          <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" />
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold tracking-tight text-neutral-900">Pipeline</h1>
+      <span class="text-sm text-neutral-500">• Drag a deal to change its stage</span>
+    </div>
+
+    <a routerLink="/deals"
+       class="rounded-lg bg-white px-4 py-2.5 text-sm text-neutral-700 shadow-sm hover:bg-neutral-50">
+      Table View
+    </a>
+  </div>
+
+  <!-- Board -->
+  <div class="overflow-x-auto rounded-xl bg-slate-50 p-2">
+    <div class="grid min-w-[1100px] grid-cols-5 gap-2">
+
+      @for (column of columns(); track column.name) {
+        <section
+          (dragover)="dragOver($event, column.name)"
+          (drop)="drop($event, column.name)"
+          class="flex min-h-[60vh] flex-col rounded-xl border p-2"
+          [class.border-neutral-200]="overStage() !== column.name"
+          [class.border-[#2563eb]]="overStage() === column.name"
+          [class.bg-blue-50]="overStage() === column.name">
+
+          <header class="px-2 pb-3 pt-1">
+            <div class="flex items-center gap-2 text-sm font-medium text-neutral-800">
+              <span class="h-2 w-2 rounded-full" [class]="column.dot"></span>
+              {{ column.name }}
+              <span class="ml-auto text-neutral-400">{{ column.deals.length }}</span>
+            </div>
+            <p class="mt-1 text-xs text-neutral-500">${{ column.total.toLocaleString() }}</p>
+          </header>
+
+          <div class="space-y-2">
+            @for (deal of column.deals; track deal.id) {
+              <article
+                draggable="true"
+                (dragstart)="dragStart($event, deal.id)"
+                (dragend)="dragEnd()"
+                class="cursor-grab rounded-xl border border-neutral-200 bg-white p-3 shadow-sm hover:shadow"
+                [class.opacity-50]="draggedId() === deal.id">
+
+                <a [routerLink]="['/deals', deal.id]" draggable="false"
+                   class="text-sm font-medium text-neutral-900 hover:underline">
+                  {{ deal.title }}
+                </a>
+                <p class="mt-1 text-xs text-neutral-500">{{ deal.customer }}</p>
+
+                <p class="mt-3 text-sm font-semibold text-neutral-800">
+                  ${{ deal.value.toLocaleString() }}
+                </p>
+
+                @if (deal.stage === 'Lost' && deal.lostReason) {
+                  <p class="mt-2 rounded-lg bg-red-50 px-2 py-1 text-xs text-red-700">
+                    {{ deal.lostReason }}
+                  </p>
+                }
+
+                <div class="mt-3 flex items-center gap-2 text-xs text-neutral-500">
+                  <span [title]="deal.assignedTo"
+                        class="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-[10px] font-semibold text-blue-700">
+                    {{ initials(deal.assignedTo) }}
+                  </span>
+                  <span class="ml-auto">{{ deal.expectedClosingDate | date: 'MMM d' }}</span>
+                </div>
+
+                <!-- For touch screens and keyboards, where dragging may not work -->
+                <select [attr.aria-label]="'Stage of ' + deal.title"
+                        (change)="changeStage(deal.id, $any($event.target).value)"
+                        class="mt-3 w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-xs text-neutral-600">
+                  @for (stage of stages; track stage.name) {
+                    <option [value]="stage.name" [selected]="deal.stage === stage.name">
+                      {{ stage.name }}
+                    </option>
+                  }
+                </select>
+              </article>
+            } @empty {
+              <p class="rounded-xl border border-dashed border-neutral-300 p-4 text-center text-xs text-neutral-400">
+                No deals
+              </p>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+</div>

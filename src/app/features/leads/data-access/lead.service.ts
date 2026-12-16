@@ -8,6 +8,12 @@ const base = {
 
 @Injectable({ providedIn: 'root' })
 export class LeadService {
+  update(id: number, data: any) {
+    throw new Error('Method not implemented.');
+  }
+  add(data: any) {
+    throw new Error('Method not implemented.');
+  }
   // Mock data. Replace with HttpClient when the API is ready.
   readonly leads = signal<Lead[]>([
     { ...base, id: 1, name: 'Baby Care Co., Ltd', type: 'Prospect', status: 'Pending',

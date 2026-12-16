@@ -1,4 +1,4 @@
-<div class="min-h-screen space-y-5 bg-slate-100 px-6 py-7 text-[13px] text-slate-900 ">
+<div class="crm-page min-h-screen text-[13px]">
   <header class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-2xl font-bold">Leads</h1>
@@ -21,7 +21,7 @@
         <button
           type="button"
           (click)="showLeadMenu.set(!showLeadMenu())"
-          class="flex h-11 cursor-pointer rounded-sm items-center gap-2 bg-indigo-600 px-4 font-semibold text-white hover:bg-indigo-700">
+          class="flex h-11 cursor-pointer rounded-sm items-center gap-2 bg-blue-600 px-4 font-semibold text-white hover:bg-blue-700">
           Lead
           <lucide-icon
             [img]="ChevronDown"
@@ -30,10 +30,10 @@
           />
         </button>
         @if (showLeadMenu()) {
-          <div class="absolute right-0 top-full z-30 w-fit rounded-sm bg-white">
+          <div class="absolute right-0 top-full z-30 w-fit rounded-sm border border-slate-200 bg-white shadow-lg">
             <button
               type="button"
-              (click)="openCreateLead()"
+              (click)="showLeadMenu.set(false); openCreateLead()"
               class="w-full rounded-md px-3 py-2 text-left text-sm whitespace-nowrap hover:bg-slate-100">
               <lucide-icon [img]="Plus" [size]="16" class="inline mr-2"></lucide-icon>
               New Lead
@@ -55,7 +55,7 @@
     <app-lead-summary [leads]="leads()" [(selected)]="summaryFilter" />
   }
 
-  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+  <section class="rounded-xl border border-blue-100 bg-white">
     <div class="flex flex-wrap justify-between gap-3 p-4">
       <div class="flex h-11 max-w-full">
         <select class="rounded-l-lg border border-slate-200 bg-slate-50 px-2.5" aria-label="Search by"
@@ -94,12 +94,12 @@
       </div>
     </div>
 
-    <div class="overflow-visible">
-      <table class="w-full min-w-275 border-collapse text-left [&_td]:px-2 [&_td]:py-3.5 [&_th]:px-2 [&_th]:py-3 [&_th]:font-semibold [&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4">
-        <thead class="bg-slate-50 text-xs text-slate-600">
+    <div class="min-h-72 overflow-x-auto">
+      <table class="crm-table">
+        <thead>
           <tr>
             <th class="w-6">
-              <input type="checkbox" class="size-4 accent-indigo-600" aria-label="Select all"
+              <input type="checkbox" class="size-4 accent-blue-600" aria-label="Select all"
                      [checked]="allSelected()" (change)="toggleAll()" />
             </th>
             <th>No.</th>
@@ -119,17 +119,17 @@
           @for (lead of filtered(); track lead.id) {
             <tr
               (dblclick)="viewLead(lead)"
-              class="border-t border-slate-200 transition-colors hover:bg-slate-100 active:bg-slate-300"
-              [class.bg-indigo-50]="selectedIds().has(lead.id)">
-              <td>
-                <input type="checkbox" class="size-4 accent-indigo-600" [attr.aria-label]="'Select ' + lead.name"
+              class="active:bg-blue-100"
+              [class.bg-blue-50]="selectedIds().has(lead.id)">
+              <td (dblclick)="$event.stopPropagation()">
+                <input type="checkbox" class="size-4 accent-blue-600" [attr.aria-label]="'Select ' + lead.name"
                        [checked]="selectedIds().has(lead.id)" (change)="toggle(lead.id)" />
               </td>
               <td class="text-slate-600">{{ $index + 1 }}</td>
               <td class="min-w-72">
                 <div class="flex items-center gap-2">
                   <span class="text-sm font-semibold">{{ lead.name }}</span>
-                  <span class="rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-indigo-700">{{ lead.type }}</span>
+                  <span class="rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-blue-700">{{ lead.type }}</span>
                 </div>
                 <div class="mt-1 text-[11px] text-slate-600">
                   Owner {{ lead.owner }} · Recorded by {{ lead.recordedBy }} · {{ lead.recordedAt | date: 'dd/MM/yyyy hh:mm a' }}
@@ -148,7 +148,7 @@
                   {{ lead.status }}
                 </span>
               </td>
-              <td class="text-right">
+              <td class="text-right" (dblclick)="$event.stopPropagation()">
                 <div class="relative inline-block">
 
                   <!-- Dropdown trigger -->
@@ -192,14 +192,6 @@
                         <lucide-icon [img]="SquarePen" class="size-4 text-slate-500"></lucide-icon>
                         Edit Lead
                       </button>
-
-                      @if (showLeadDrawer()) {
-                        <app-lead-create-drawer
-                          [lead]="selectedLead()"
-                          (close)="closeLeadDrawer()"
-                          (save)="saveLead($event)"
-                        />
-                      }
 
                       <div class="my-1 border-t border-slate-100"></div>
 
