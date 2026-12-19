@@ -16,7 +16,7 @@ builder.Services.AddSwaggerGen(o =>
 });
 
 builder.Services.AddCors(o => o.AddPolicy("Angular", p =>
-    p.WithOrigins("http://localhost:4200")
+    p.WithOrigins("http://localhost:55554")
      .AllowAnyHeader()
      .AllowAnyMethod()));
 
@@ -35,6 +35,8 @@ builder.Services.AddScoped<ILeadManager, LeadManager>();
 
 
 var app = builder.Build();
+
+app.UseCors();
 
 if (app.Environment.IsDevelopment())
 {
