@@ -26,7 +26,7 @@ type CustomerDetailTab = (typeof TABS)[number]['id'];
   imports: [Details, Investigation, Resolution, WaitCustomerReply,
             Reopen, Close, Cancel, History],
   templateUrl: './customer-detail.html',
-  styleUrl: './customer-detail.css',
+  
 })
 export class CustomerDetail {
   readonly tabs = TABS;

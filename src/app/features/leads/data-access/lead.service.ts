@@ -1,46 +1,60 @@
-import { Injectable, signal } from '@angular/core';
-import { Lead } from '../models/lead.model';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { finalize, forkJoin, map, timeout, timer } from 'rxjs';
+import { ApiLead, Lead, PagedResult } from '../models/lead.model';
 
-const base = {
-  owner: 'Vany Thoun', recordedBy: 'Vany Thoun', industry: 'Others', phone: '',
-  source: 'Others', activities: 0, contacts: 0, tasks: 0,
-};
+const MIN_LOADING_MS = 400;     // spinner shows at least this long
+const MAX_LOADING_MS = 15000;   // stop waiting after this long and show the error
 
 @Injectable({ providedIn: 'root' })
 export class LeadService {
-  // update(id: number, data: any) {
-  //   throw new Error('Method not implemented.');
-  // }
-  add(data: any) {
-    throw new Error('Method not implemented.');
-  }
-  // Mock data. Replace with HttpClient when the API is ready.
-  readonly leads = signal<Lead[]>([
-    { ...base, id: 1, name: 'Baby Care Co., Ltd', type: 'Prospect', status: 'Pending',
-      collectionDate: '2026-01-01', recordedAt: '2026-11-26T10:29:00' },
-    { ...base, id: 2, name: 'Golden World Co., Ltd', type: 'Customer', status: 'Won',
-      collectionDate: '2026-01-02', recordedAt: '2026-11-26T10:30:00' },
-    { ...base, id: 3, name: 'Sunrise Trading Co., Ltd', type: 'Customer', status: 'Won',
-      collectionDate: '2026-01-03', recordedAt: '2026-11-26T10:31:00' },
-  ]);
-  getById(id: number): Lead | undefined {
-  return this.leads().find(l => l.id === id);
-}
+  private http = inject(HttpClient);
+  private url = 'http://localhost:5080/api/Lead';
 
-update(id: number, data: Partial<Lead>): void {
-  this.leads.update(list =>
-    list.map(l => (l.id === id ? { ...l, ...data, id } : l))
-  );
-}
-  create(data: Omit<Lead, 'id'>): void {
-    const newLead: Lead = {
-      ...data,
-      id: Math.max(0, ...this.leads().map(l => l.id)) + 1,
-    };
-    this.leads.update(list => [newLead, ...list]);
+  readonly leads = signal<Lead[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+
+  // POST /api/Lead/list
+  load(): void {
+    const body = { keyword: null, skipCount: 0, maxResultCount: 100 };
+
+    this.loading.set(true);
+    this.error.set(null);
+
+    forkJoin([
+      this.http.post<PagedResult<ApiLead>>(`${this.url}/list`, body)
+        .pipe(timeout(MAX_LOADING_MS)),
+      timer(MIN_LOADING_MS),
+    ])
+      .pipe(
+        map(([res]) => res),
+        finalize(() => this.loading.set(false)),
+      )
+      .subscribe({
+        next: res => this.leads.set(res.items.map(this.toRow)),
+        error: err => {
+          console.error('list failed:', err);
+          this.error.set('Failed to load leads.');
+        },
+      });
   }
 
-  remove(id: number): void {
-    this.leads.update(list => list.filter(l => l.id !== id));
-  }
+  // API item -> row used by the table
+  private toRow = (a: ApiLead): Lead => ({
+    id: a.id,
+    name: a.name,
+    type: a.type,
+    status: a.status,
+    collectionDate: a.createdAt,
+    industry: a.industry?.name ?? '',
+    phone: a.phone ?? '',
+    source: a.leadSource?.name ?? '',
+    owner: '—',
+    recordedBy: a.creatorUserFullName ?? '',
+    recordedAt: a.createdAt,
+    activities: 0,
+    contacts: 0,
+    tasks: 0,
+  });
 }

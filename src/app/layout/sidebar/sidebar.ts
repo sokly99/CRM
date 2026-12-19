@@ -46,9 +46,9 @@ export class Sidebar {
         { path: '/leads', label: 'Leads', icon: Target },
         { path: '/customers', label: 'Customers', icon: Users },
         { path: '/deals', label: 'Deals', icon: Handshake },
-        { path: '/proposals', label: 'Proposals', icon: FileText },
-        { path: '/activities', label: 'Activities', icon: Calendar },
-        { path: '/handovers', label: 'Handovers', icon: Send },
+       
+   
+       
       ],
     },
     {

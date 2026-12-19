@@ -1,28 +1,63 @@
 export type LeadType = 'Prospect' | 'Customer';
 export type LeadStatus = 'Pending' | 'Qualified' | 'Won' | 'Churned';
 
+// Row shown in the list table
 export interface Lead {
   id: number;
   name: string;
   type: LeadType;
   status: LeadStatus;
-
-  // Lead information
+  collectionDate: string;
+  industry: string;
+  phone: string;
+  source: string;
   owner: string;
   recordedBy: string;
   recordedAt: string;
-  collectionDate: string;
-
-  // Contact information
-  industry: string;
-  source: string;
-  // email: string;
-  phone: string;
-  // address: string;
-  // note: string;
-
-  // Summary information
   activities: number;
   contacts: number;
   tasks: number;
+  email?: string | null;
+  address?: string | null;
+  note?: string | null;
+}
+
+// What the form edits and sends to the API
+export interface LeadPayload {
+  id?: number;
+  name: string;
+  industryId?: number | null;
+  leadSourceId?: number | null;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  note?: string | null;
+  assigneeId?: number | null;
+}
+
+// Shape returned by POST /api/Lead/list
+export interface ApiLead {
+  id: number;
+  type: LeadType;
+  status: LeadStatus;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  note: string | null;
+  assigneeId: number | null;
+  industryId: number | null;
+  industry: { id: number; name: string } | null;
+  leadSourceId: number | null;
+  leadSource: { id: number; name: string } | null;
+  creatorUserFullName: string | null;
+  createdAt: string;
+}
+
+export interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }

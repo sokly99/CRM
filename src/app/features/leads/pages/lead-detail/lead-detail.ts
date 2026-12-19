@@ -5,7 +5,7 @@ type LeadSettingsTab =  'detail' | 'contact' | 'activity' | 'task';
   selector: 'app-lead-detail',
   imports: [],
   templateUrl: './lead-detail.html',
-  styleUrl: './lead-detail.css',
+
 })
 export class LeadDetail {
   activeTab = signal<LeadSettingsTab>('detail');

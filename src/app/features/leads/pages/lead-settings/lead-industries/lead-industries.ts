@@ -17,7 +17,7 @@ interface Industry {
     </div>
   `,
   templateUrl: './lead-industries.html',
-  styleUrl: './lead-industries.css',
+
 })
 export class LeadIndustries {
   readonly Settings = Settings;

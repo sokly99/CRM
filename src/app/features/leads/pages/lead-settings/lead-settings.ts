@@ -16,7 +16,7 @@ type LeadSettingsTab =  'industries' | 'sources' | 'statuses';
     LucideAngularModule
 ],
   templateUrl: './lead-settings.html',
-  styleUrl: './lead-settings.css'
+
 })
 export class LeadSettings {
   readonly Plus = Plus;

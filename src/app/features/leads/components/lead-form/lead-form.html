@@ -1,206 +1,99 @@
-    <form [formGroup]="leadForm" (ngSubmit)="onSubmit()" class="space-y-6 p-6">
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
 
-      <!-- Basic Information -->
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold text-gray-900">
-          Basic Information
-        </h3>
+  <div class="grid grid-cols-1 gap-x-12 gap-y-5 px-6 py-6 xl:grid-cols-2">
 
-        <!-- Lead Name -->
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700">
-            Lead Name <span class="text-red-500">*</span>
-          </label>
-
-          <input
-            type="text"
-            formControlName="name"
-            placeholder="Enter company or contact name"
-            class="w-full rounded-sm border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-          />
-
-          @if (leadForm.controls.name.touched && leadForm.controls.name.invalid) {
-            <p class="mt-1 text-xs text-red-500">
-              Lead name is required.
-            </p>
-          }
-        </div>
-
-        <!-- Type and Status -->
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label class="mb-1.5 block text-sm font-medium text-gray-700">
-              Lead Type
-            </label>
-
-            <select
-              formControlName="type"
-              class="w-full rounded-sm border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500">
-              <option value="Prospect">Prospect</option>
-              <option value="Customer">Customer</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="mb-1.5 block text-sm font-medium text-gray-700">
-              Status
-            </label>
-
-            <select
-              formControlName="status"
-              class="w-full rounded-sm border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500">
-              <option value="Pending">Pending</option>
-              <option value="Qualified">Qualified</option>
-              <option value="PotentialWin">Potential Win</option>
-              <option value="Won">Won</option>
-              <option value="Lost">Lost</option>
-              <option value="Churned">Churned</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Industry and Source -->
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label class="mb-1.5 block text-sm font-medium text-gray-700">
-              Industry
-            </label>
-
-            <select
-              formControlName="industry"
-              class="w-full rounded-sm border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500">
-              <option value="Others">Others</option>
-              <option value="Technology">Technology</option>
-              <option value="Education">Education</option>
-              <option value="Healthcare">Healthcare</option>
-              <option value="Retail">Retail</option>
-              <option value="Finance">Finance</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="mb-1.5 block text-sm font-medium text-gray-700">
-              Lead Source
-            </label>
-
-            <select
-              formControlName="source"
-              class="w-full rounded-sm border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500">
-              <option value="Others">Others</option>
-              <option value="Referral">Referral</option>
-              <option value="Website">Website</option>
-              <option value="Social Media">Social Media</option>
-              <option value="Messaging App">Messaging App</option>
-            </select>
-          </div>
-        </div>
-      </section>
-
-      <div class="border-t"></div>
-
-      <!-- Contact Information -->
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold text-gray-900">
-          Contact Information
-        </h3>
-
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label class="mb-1.5 block text-sm font-medium text-gray-700">
-              Email
-            </label>
-
-            <input
-              type="email"
-              formControlName="email"
-              placeholder="name@example.com"
-              class="w-full rounded-sm border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
-            />
-
-            @if (leadForm.controls.email.touched && leadForm.controls.email.invalid) {
-              <p class="mt-1 text-xs text-red-500">
-                Please enter a valid email.
-              </p>
-            }
-          </div>
-
-          <div>
-            <label class="mb-1.5 block text-sm font-medium text-gray-700">
-              Phone
-            </label>
-
-            <input
-              type="tel"
-              formControlName="phone"
-              placeholder="+855 ..."
-              class="w-full rounded-sm border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700">
-            Address
-          </label>
-
-          <input
-            type="text"
-            formControlName="address"
-            placeholder="Enter customer address"
-            class="w-full rounded-sm border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
-          />
-        </div>
-      </section>
-
-      <div class="border-t"></div>
-
-      <!-- Assignment and Notes -->
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold text-gray-900">
-          Assignment & Notes
-        </h3>
-
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700">
-            Assigned Salesperson
-          </label>
-
-          <input
-            type="text"
-            formControlName="owner"
-            placeholder="Enter salesperson name"
-            class="w-full rounded-sm border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
-          />
-        </div>
-
-        <div>
-          <label class="mb-1.5 block text-sm font-medium text-gray-700">
-            Notes
-          </label>
-
-          <textarea
-            formControlName="note"
-            rows="3"
-            placeholder="Enter additional information..."
-            class="w-full resize-none rounded-sm border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-indigo-500">
-          </textarea>
-        </div>
-      </section>
-
-      <!-- Footer -->
-      <div class="flex shrink-0 justify-end gap-3 border-t bg-white p-5">
-        <button
-          type="button"
-          (click)="close.emit()"
-          class="rounded-sm border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
-          Cancel
-        </button>
-
-        <button
-          type="submit"
-          class="rounded-sm bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
-          {{ isEditMode() ? 'Save Change' : 'Create Lead' }}
-        </button>
+    <!-- Name -->
+    <div class="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-[120px_minmax(0,1fr)]">
+      <label for="name" class="sm:pt-2.5 sm:text-right">
+        Name <span class="text-red-500">*</span>
+      </label>
+      <div class="min-w-0">
+        <input id="name" type="text" formControlName="name" placeholder="Full name" maxlength="100"
+               [class]="inputClass" [class.border-red-400]="showError('name')" />
+        @if (showError('name')) {
+          <p class="mt-1 text-xs text-red-500">Name is required.</p>
+        }
       </div>
+    </div>
 
-    </form>
+    <!-- Email -->
+    <div class="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-[120px_minmax(0,1fr)]">
+      <label for="email" class="sm:pt-2.5 sm:text-right">Email</label>
+      <div class="min-w-0">
+        <input id="email" type="email" formControlName="email" placeholder="name@example.com" maxlength="64"
+               [class]="inputClass" [class.border-red-400]="showError('email')" />
+        @if (showError('email')) {
+          <p class="mt-1 text-xs text-red-500">Enter a valid email address.</p>
+        }
+      </div>
+    </div>
+
+    <!-- Phone -->
+    <div class="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-[120px_minmax(0,1fr)]">
+      <label for="phone" class="sm:pt-2.5 sm:text-right">Phone</label>
+      <input id="phone" type="tel" formControlName="phone" placeholder="091 234 567" maxlength="25"
+             [class]="inputClass" />
+    </div>
+
+    <!-- Assignee -->
+    <div class="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-[120px_minmax(0,1fr)]">
+      <label for="assigneeId" class="sm:pt-2.5 sm:text-right">Assignee</label>
+      <select id="assigneeId" formControlName="assigneeId" [class]="inputClass">
+        <option [ngValue]="null">Unassigned</option>
+        @for (a of assignees(); track a.id) {
+          <option [ngValue]="a.id">{{ a.name }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Industry -->
+    <div class="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-[120px_minmax(0,1fr)]">
+      <label for="industryId" class="sm:pt-2.5 sm:text-right">Industry</label>
+      <select id="industryId" formControlName="industryId" [class]="inputClass">
+        <option [ngValue]="null">Select</option>
+        @for (i of industries(); track i.id) {
+          <option [ngValue]="i.id">{{ i.name }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Lead source -->
+    <div class="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-[120px_minmax(0,1fr)]">
+      <label for="leadSourceId" class="sm:pt-2.5 sm:text-right">Lead source</label>
+      <select id="leadSourceId" formControlName="leadSourceId" [class]="inputClass">
+        <option [ngValue]="null">Select</option>
+        @for (s of leadSources(); track s.id) {
+          <option [ngValue]="s.id">{{ s.name }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Address (full width) -->
+    <div class="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-[120px_minmax(0,1fr)] xl:col-span-2 xl:grid-cols-[120px_minmax(0,1fr)]">
+      <label for="address" class="sm:pt-2.5 sm:text-right">Address</label>
+      <input id="address" type="text" formControlName="address" placeholder="Street, city" maxlength="255"
+             [class]="inputClass" />
+    </div>
+
+    <!-- Note (full width) -->
+    <div class="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-[120px_minmax(0,1fr)] xl:col-span-2 xl:grid-cols-[120px_minmax(0,1fr)]">
+      <label for="note" class="sm:pt-2.5 sm:text-right">Note</label>
+      <textarea id="note" rows="4" formControlName="note" placeholder="Note"
+                [class]="textareaClass"></textarea>
+    </div>
+
+  </div>
+
+  <!-- Actions -->
+  <div class="flex items-center justify-end gap-2 rounded-b-xl border-t border-slate-200 bg-slate-50 px-6 py-4">
+    <button type="button" (click)="close.emit()"
+            class="h-9 cursor-pointer rounded-md border border-slate-300 bg-white px-5 font-medium text-slate-600 transition hover:bg-slate-100">
+      Cancel
+    </button>
+    <button type="submit"
+            class="h-9 cursor-pointer rounded-md bg-blue-600 px-5 font-medium text-white transition hover:bg-blue-700">
+      {{ lead() ? 'Update' : 'Save' }}
+    </button>
+  </div>
+
+</form>

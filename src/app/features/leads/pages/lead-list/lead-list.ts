@@ -1,24 +1,22 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { Plus, ChevronDown, LucideAngularModule, Settings, Eye, SquarePen, Trash2 } from 'lucide-angular';
 import { LeadSummary, SummaryFilter } from '../../components/lead-summary/lead-summary';
 import { LeadService } from '../../data-access/lead.service';
 import { Lead, LeadStatus, LeadType } from '../../models/lead.model';
-import { ThemeService } from '../../../../core/theme.service';
-import { Router } from '@angular/router';
-import { Plus, ChevronDown, LucideAngularModule , Settings, Eye, SquarePen, Trash2} from 'lucide-angular';
-import { CreateEdit } from '../create-edit/create-edit';
 
 type SearchField = 'name' | 'industry' | 'phone';
 
-// Full class names, so Tailwind can find them.
-const BADGE_COLOR: Record<LeadType | LeadStatus, string> = {
-  Prospect: 'bg-blue-400',
-  Customer: 'bg-cyan-500',
-  Pending: 'bg-blue-400',
-  Qualified: 'bg-amber-500',
-  Won: 'bg-teal-400',
-  Churned: 'bg-red-400',
+// Badge colors for lead type and status
+const STATUS_BADGE: Record<LeadType | LeadStatus, string> = {
+  Prospect: 'bg-indigo-500 text-white',
+  Customer: 'bg-cyan-500 text-white',
+  Pending: 'bg-blue-500 text-white',
+  Qualified: 'bg-amber-500 text-white',
+  Won: 'bg-teal-500 text-white',
+  Churned: 'bg-red-500 text-white',
 };
 
 @Component({
@@ -27,6 +25,10 @@ const BADGE_COLOR: Record<LeadType | LeadStatus, string> = {
   templateUrl: './lead-list.html',
 })
 export class LeadList {
+remove(_t112: Lead) {
+throw new Error('Method not implemented.');
+}
+  // Icons used in the HTML
   readonly Plus = Plus;
   readonly ChevronDown = ChevronDown;
   readonly Settings = Settings;
@@ -35,18 +37,30 @@ export class LeadList {
   readonly Trash2 = Trash2;
 
   private router = inject(Router);
-  readonly theme = inject(ThemeService);
   private readonly leadService = inject(LeadService);
-  readonly leads = this.leadService.leads;
-  readonly badgeColor = BADGE_COLOR;
 
+  readonly leads = this.leadService.leads;
+  readonly statusBadge = STATUS_BADGE;
+
+  readonly loading = this.leadService.loading;   // NEW
+  readonly error = this.leadService.error;   
+
+  // ===== Step 3: call the API when the page opens =====
+  constructor() {
+    this.leadService.load();
+  }
+
+  reload(): void {                             
+  this.leadService.load();
+}
+
+  // ===================== Filters =====================
   readonly showSummary = signal(true);
   readonly summaryFilter = signal<SummaryFilter | null>(null);
   readonly searchField = signal<SearchField>('name');
   readonly search = signal('');
   readonly assignee = signal('');
   readonly status = signal('');
-  readonly selectedIds = signal<ReadonlySet<number>>(new Set());
 
   readonly assignees = computed(() => [...new Set(this.leads().map(l => l.owner))]);
 
@@ -61,96 +75,97 @@ export class LeadList {
     );
   });
 
-  // Only rows that are both ticked and visible, so bulk delete never hits hidden rows.
-  readonly selected = computed(() => this.filtered().filter(l => this.selectedIds().has(l.id)));
-  readonly allSelected = computed(() =>
-    this.filtered().length > 0 && this.selected().length === this.filtered().length
+  // ===================== Pagination =====================
+  readonly pageSizeOptions = [10, 30, 50, 100];
+  readonly pageSize = signal(30);
+  private readonly rawPage = signal(1);
+
+  readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.filtered().length / this.pageSize()))
   );
 
-  showLeadMenu = signal(false);
-  showLeadDrawer = signal(false);
-  showLeadSettingsPage = signal(false);
+  readonly currentPage = computed(() => Math.min(this.rawPage(), this.totalPages()));
+
+  readonly paged = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filtered().slice(start, start + this.pageSize());
+  });
+
+  readonly pageStart = computed(() =>
+    this.filtered().length ? (this.currentPage() - 1) * this.pageSize() + 1 : 0
+  );
+  readonly pageEnd = computed(() =>
+    Math.min(this.currentPage() * this.pageSize(), this.filtered().length)
+  );
+
+  readonly pages = computed<(number | '…')[]>(() => {
+    const total = this.totalPages();
+    const current = this.currentPage();
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+
+    const result: (number | '…')[] = [1];
+    const from = Math.max(2, current - 1);
+    const to = Math.min(total - 1, current + 1);
+    if (from > 2) result.push('…');
+    for (let i = from; i <= to; i++) result.push(i);
+    if (to < total - 1) result.push('…');
+    result.push(total);
+    return result;
+  });
+
+  goTo(p: number): void {
+    this.rawPage.set(Math.min(Math.max(1, p), this.totalPages()));
+  }
+
+  resetPage(): void {
+    this.rawPage.set(1);
+  }
+
+  setPageSize(size: number): void {
+    this.pageSize.set(size);
+    this.rawPage.set(1);
+  }
+
+  // ===================== Menus & navigation =====================
+  readonly showLeadMenu = signal(false);
   activeMenuId: number | null = null;
-  selectedLead = signal<Lead | null>(null);
 
   toggleActionMenu(id: number): void {
     this.activeMenuId = this.activeMenuId === id ? null : id;
   }
-  // ===============================================================================
-  createLead() {
-    this.router.navigate(['/leads/new']);
-  }
-  onCreateLead(data: any): void {
-    console.log('New Lead:', data);
-  }
+
   openCreateLead(): void {
-    // this.selectedLead.set(null);
-    // this.showLeadDrawer.set(true);
-    this.router.navigate(['/leads/create-lead-page'])
+    this.router.navigate(['/leads/create-lead-page']);
   }
-  // ===============================================================================
 
   openLeadSettings(): void {
-    this.selectedLead.set(null);
     this.router.navigate(['/leads/settings']);
   }
 
-  toggle(id: number): void {
-    this.selectedIds.update(ids => {
-      const next = new Set(ids);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
-  }
-
-  toggleAll(): void {
-    this.selectedIds.set(new Set(this.allSelected() ? [] : this.filtered().map(l => l.id)));
-  }
   viewLead(lead: Lead): void {
     this.activeMenuId = null;
     this.router.navigate(['/leads', lead.id]);
-    // Open lead details modal or navigate to details
   }
-  // ===============================================================================
-  editLead(lead: Lead): void {
-    console.log('editLead called', lead.id);
-    this.activeMenuId = null;
 
+  editLead(lead: Lead): void {
+    this.activeMenuId = null;
     this.router.navigate(['/leads/create-lead-page'], {
-      queryParams: { id: lead.id }
+      queryParams: { id: lead.id },
     });
   }
 
-  // Close
-  closeLeadDrawer(): void {
-    this.showLeadDrawer.set(false);
-    this.selectedLead.set(null);
-  }
 
-  remove(lead: Lead): void {
-    if (confirm(`Delete ${lead.name}?`)) this.leadService.remove(lead.id);
-  }
 
-  removeSelected(): void {
-    const rows = this.selected();
-    if (!confirm(`Delete ${rows.length} lead(s)?`)) return;
-    rows.forEach(l => this.leadService.remove(l.id));
-    this.selectedIds.set(new Set());
-  }
 
-  // Save
-  saveLead(data: any): void {
-    const lead = this.selectedLead();
 
-    if (lead) {
-      this.leadService.update(lead.id, data);
-    } else {
-      this.leadService.add(data);
-    }
 
-    this.closeLeadDrawer();
-  }
 
+
+
+
+
+
+  // ===================== Export =====================
   exportCsv(): void {
     const cell = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const rows = [
@@ -158,7 +173,7 @@ export class LeadList {
       ...this.filtered().map(l =>
         [l.name, l.type, l.status, l.collectionDate, l.industry, l.phone, l.source]),
     ];
-    const blob = new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n')],
+    const blob = new Blob(['\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n')],
       { type: 'text/csv;charset=utf-8' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -166,5 +181,4 @@ export class LeadList {
     link.click();
     URL.revokeObjectURL(link.href);
   }
-
 }
