@@ -7,7 +7,7 @@ public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-    public DbSet<Company> Companies => Set<Company>();
+   // public DbSet<Company> Companies => Set<Company>();
     public DbSet<Lead> Lead => Set<Lead>();
     public DbSet<Industry> Industries => Set<Industry>();
     public DbSet<LeadSource> LeadSource => Set<LeadSource>();
@@ -15,7 +15,7 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Company>(b =>
+       /* modelBuilder.Entity<Company>(b =>
         {
             b.ToTable("companies");
             b.HasKey(x => x.Id);
@@ -25,7 +25,7 @@ public class AppDbContext : DbContext
             b.Property(x => x.Address).HasMaxLength(500);
          
         });
-
+*/
         modelBuilder.Entity<Lead>(e =>
         {
             e.ToTable("leads");
@@ -50,7 +50,8 @@ public class AppDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(150).IsRequired();
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
-            e.HasIndex(x => x.Name).IsUnique();
+            
+            e.HasIndex(x => x.Name).IsUnique().HasFilter("\"IsDeleted\" = false");
             e.HasQueryFilter(x => !x.IsDeleted);
         });
 
@@ -61,6 +62,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Name).HasMaxLength(150).IsRequired();
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.Name).IsUnique();
+            e.HasIndex(x => x.Name).IsUnique().HasFilter("\"IsDeleted\" = false");
             e.HasQueryFilter(x => !x.IsDeleted);
         });
     }

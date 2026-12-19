@@ -22,37 +22,6 @@ namespace Crm.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Crm.Domain.Entities.Company", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Address")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("Phone")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("companies", (string)null);
-                });
-
             modelBuilder.Entity("Crm.Domain.Entities.Industry", b =>
                 {
                     b.Property<int>("Id")
@@ -63,6 +32,15 @@ namespace Crm.Infrastructure.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("IdFromCreatorUser")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("IdFromLastModifiedUser")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("IdFromTenant")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -83,7 +61,8 @@ namespace Crm.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("industries", (string)null);
                 });
@@ -106,9 +85,22 @@ namespace Crm.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("CreatorUserFullName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
+
+                    b.Property<long?>("IdFromCreatorUser")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("IdFromLastModifiedUser")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("IdFromTenant")
+                        .HasColumnType("integer");
 
                     b.Property<int?>("IndustryId")
                         .HasColumnType("integer");
@@ -166,6 +158,15 @@ namespace Crm.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<long?>("IdFromCreatorUser")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("IdFromLastModifiedUser")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("IdFromTenant")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
@@ -185,7 +186,8 @@ namespace Crm.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("lead_sources", (string)null);
                 });

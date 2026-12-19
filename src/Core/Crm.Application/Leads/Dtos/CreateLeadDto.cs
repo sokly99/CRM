@@ -10,23 +10,24 @@ namespace Crm.Application.DTOs.lead
 {
     public class CreateLeadDto
     {
-        [Required, MaxLength(200)]
+        [Required, MaxLength(100)]
         public string Name { get; set; } = string.Empty;
 
         public int? IndustryId { get; set; }
+
         public int? LeadSourceId { get; set; }
 
-        [MaxLength(30)]
+        [MaxLength(25)]
         public string? Phone { get; set; }
 
-        [EmailAddress, MaxLength(150)]
+        [MaxLength(64), EmailAddress]
         public string? Email { get; set; }
 
-        [MaxLength(300)]
+        [MaxLength(255)]
         public string? Address { get; set; }
-        public LeadStatus? Status { get; set; }
 
         public string? Note { get; set; }
+
         public int? AssigneeId { get; set; }
     }
 }

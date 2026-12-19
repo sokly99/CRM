@@ -1,8 +1,9 @@
-﻿using Crm.Application.DTOs.Companies;
+﻿
 using Crm.Application.DTOs.lead;
-using Crm.Application.Interfaces.Manager;
-using Crm.Application.Interfaces.Repository;
-using Crm.Application.Managers;
+
+using Crm.Application.Leads;
+using Crm.Application.Leads.Dtos;
+
 using Crm.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -11,29 +12,71 @@ namespace Crm.WebApi.Controllers.Leads
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class LeadController: ControllerBase
+    public class LeadController : ControllerBase
     {
-        public readonly ILeadRepository _leadRepository;
-        public readonly ILeadManager _leadManager;
-        public LeadController(ILeadRepository leadRepository, ILeadManager leadManager)
+        private readonly ILeadManager _leadManager;
+
+        public LeadController(ILeadManager leadManager)
         {
-            _leadRepository = leadRepository;
             _leadManager = leadManager;
         }
-        [HttpPost]
-        public  async Task<IdentityResult> Create(CreateLeadDto input)
+
+        [HttpPost("create")]
+        public async Task<IActionResult> Create(CreateLeadDto input)
         {
-               var lead =Lead.Create(
-                input.Name,
-                input.IndustryId,
-                input.LeadSourceId,
-                input.Phone,
-                input.Email,
-                input.Address,
-                input.Note,
-                input.AssigneeId);
-            await _leadManager.Create(lead);
-            return IdentityResult.Success;
+            var lead = await _leadManager.Create(input);
+            return Ok(lead);
+        }
+
+
+        [HttpPost("get/{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var lead = await _leadManager.GetById(id);
+
+            if (lead == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(lead);
+        }
+
+
+
+        [HttpPost("list")]
+        public async Task<IActionResult> GetList([FromQuery] GetLeadListInput input)
+        {
+            var result = await _leadManager.GetList(input);
+            return Ok(result);
+        }
+
+
+        [HttpPost("update/{id}")]
+        public async Task<IActionResult> Update(int id, UpdateLeadDto input)
+        {
+            var lead = await _leadManager.Update(id, input);
+
+            if (lead == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(lead);
+        }
+
+
+        [HttpPost("delete/{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var deleted = await _leadManager.Delete(id);
+
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
         }
     }
 }

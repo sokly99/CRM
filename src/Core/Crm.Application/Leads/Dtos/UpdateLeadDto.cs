@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Crm.Application.DTOs.lead
+namespace Crm.Application.Leads.Dtos
 {
     public class UpdateLeadDto
     {
@@ -24,6 +24,7 @@ namespace Crm.Application.DTOs.lead
 
         [MaxLength(300)]
         public string? Address { get; set; }
+
         public LeadStatus? Status { get; set; }
         public string? Note { get; set; }
         public int? AssigneeId { get; set; }

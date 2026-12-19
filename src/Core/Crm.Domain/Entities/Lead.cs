@@ -1,51 +1,74 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 
 namespace Crm.Domain.Entities
 {
-    public enum LeadType {
-        Prospect, 
-        Customer 
+    public enum LeadType
+    {
+        Prospect,
+        Customer
     }
 
-    public enum LeadStatus {
+    public enum LeadStatus
+    {
         Pending,
-        Qualified, 
+        Qualified,
         PotentialWin,
-        Won, 
+        Won,
         Lost,
-        Churned 
+        Churned
     }
+
     public class Lead
     {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public LeadType Type { get; set; } = LeadType.Prospect;
-        public LeadStatus Status { get; set; } = LeadStatus.Pending;
+        public int Id { get; protected set; }
 
-        public int? IndustryId { get; set; }
-        public Industry? Industry { get; set; }
+        // Tenant
+        public int IdFromTenant { get; protected set; }
 
-        public int? LeadSourceId { get; set; }
-        public LeadSource? LeadSource { get; set; }
+        // Lead and deal status
+        public LeadType Type { get; protected set; } = LeadType.Prospect;
+        public LeadStatus Status { get; protected set; } = LeadStatus.Pending;
 
-        public string? Phone { get; set; }
-        public string? Email { get; set; }
-        public string? Address { get; set; }
-        public string? Note { get; set; }
-        public int? AssigneeId { get; set; }
+        // Lead information
+        [Required, MaxLength(100)]
+        public string Name { get; protected set; } = string.Empty;
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime? UpdatedAt { get; set; }
-        public bool IsDeleted { get; set; }
+        [MaxLength(25)]
+        public string? Phone { get; protected set; }
 
+        [MaxLength(64)]
+        public string? Email { get; protected set; }
 
+        [MaxLength(255)]
+        public string? Address { get; protected set; }
 
+        public string? Note { get; protected set; }
+
+        // Ownership
+        public int? AssigneeId { get; protected set; }
+
+        // Relationships
+        public int? IndustryId { get; protected set; }
+        public Industry? Industry { get; protected set; }
+        public int? LeadSourceId { get; protected set; }
+        public LeadSource? LeadSource { get; protected set; }
+
+        // Audit
+        public long? IdFromCreatorUser { get; protected set; }
+
+        [MaxLength(100)]
+        public string? CreatorUserFullName { get; protected set; }
+
+        public DateTime CreatedAt { get; protected set; } = DateTime.UtcNow;
+        public long? IdFromLastModifiedUser { get; protected set; }
+        public DateTime? UpdatedAt { get; protected set; }
+        public bool IsDeleted { get; protected set; }
 
         public static Lead Create(
+            int idFromTenant,
+            long? userId,
+            string? creatorUserFullName,
             string name,
             int? industryId,
             int? leadSourceId,
@@ -54,39 +77,89 @@ namespace Crm.Domain.Entities
             string? address,
             string? note,
             int? assigneeId)
-
-        { 
-            return new Lead
+        {
+            var lead = new Lead
             {
-                Name = name.Trim(),
-                Type = LeadType.Prospect,
-                Status = LeadStatus.Pending,
-                IndustryId = industryId,
-                LeadSourceId = leadSourceId,
-                Phone = phone,
-                Email = email,
-                Address = address,
-                Note = note,
-                AssigneeId = assigneeId,
+                IdFromTenant = idFromTenant,
+                IdFromCreatorUser = userId,
+                CreatorUserFullName = creatorUserFullName,
                 CreatedAt = DateTime.UtcNow
             };
+
+            lead.SetInformation(name, phone, email, address, note);
+            lead.IndustryId = industryId;
+            lead.LeadSourceId = leadSourceId;
+            lead.AssigneeId = assigneeId;
+
+            return lead;
         }
 
-
-        public void Update(string name, int? industryId, int? leadSourceId,
-    string? phone, string? email, string? address,
-    LeadStatus? status, string? note, int? assigneeId)
+        public void Update(
+            long? userId,
+            string name,
+            int? industryId,
+            int? leadSourceId,
+            string? phone,
+            string? email,
+            string? address,
+            LeadStatus? status,
+            string? note,
+            int? assigneeId)
         {
-            Name = name;
+            SetInformation(name, phone, email, address, note);
             IndustryId = industryId;
             LeadSourceId = leadSourceId;
-            Phone = phone;
-            Email = email;
-            Address = address;
-            if (status.HasValue) Status = status.Value;
-            Note = note;
             AssigneeId = assigneeId;
+            Status = status ?? Status;
+            MarkAsModified(userId);
         }
 
+        public void ChangeStatus(LeadType type, LeadStatus status, long? userId)
+        {
+            Type = type;
+            Status = status;
+            MarkAsModified(userId);
+        }
+
+        public void AssignTo(int? assigneeId, long? userId)
+        {
+            AssigneeId = assigneeId;
+            MarkAsModified(userId);
+        }
+
+        public void SetLeadSource(int? leadSourceId, long? userId)
+        {
+            LeadSourceId = leadSourceId;
+            MarkAsModified(userId);
+        }
+
+        public void Delete(long? userId)
+        {
+            IsDeleted = true;
+            MarkAsModified(userId);
+        }
+
+        private void SetInformation(
+            string name,
+            string? phone,
+            string? email,
+            string? address,
+            string? note)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("Lead name is required.", nameof(name));
+
+            Name = name.Trim();
+            Phone = phone?.Trim();
+            Email = email?.Trim();
+            Address = address?.Trim();
+            Note = note?.Trim();
+        }
+
+        private void MarkAsModified(long? userId)
+        {
+            IdFromLastModifiedUser = userId;
+            UpdatedAt = DateTime.UtcNow;
+        }
     }
 }

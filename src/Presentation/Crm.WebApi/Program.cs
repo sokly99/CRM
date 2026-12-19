@@ -1,10 +1,9 @@
-using System.Text.Json.Serialization;
+
+using Crm.Application.Leads;
 using Crm.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
-using Crm.Application.Managers;
 using Crm.Infrastructure.Repositories;
-using Crm.Application.Interfaces.Repository;
-using Crm.Application.Interfaces.Manager;
+using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers()
@@ -24,10 +23,15 @@ builder.Services.AddCors(o => o.AddPolicy("Angular", p =>
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
-builder.Services.AddScoped<ICompanyManager, CompanyManager>();
+
+//builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
 builder.Services.AddScoped<ILeadRepository, LeadRepository>();
+
+//builder.Services.AddScoped<ICompanyManager, CompanyManager>();
 builder.Services.AddScoped<ILeadManager, LeadManager>();
+
+
+
 
 
 var app = builder.Build();
