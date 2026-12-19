@@ -1,9 +1,10 @@
 import { CustomerService } from "./../../data-access/customer.service";
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Customer } from "../../models/customers.model";
 import { ChevronDown, Eye, LucideAngularModule, Plus, Search, Settings, SquarePen, Trash2 } from "lucide-angular";
 
+type FilterId = 'status' | 'type' | 'priority';
 @Component({
   selector: 'app-customer-list',
   imports: [LucideAngularModule],
@@ -18,6 +19,54 @@ export class CustomerList implements OnInit {
   readonly SquarePen = SquarePen;
   readonly Trash2 = Trash2;
   readonly Search = Search;
+
+  readonly openFilter = signal<FilterId | 'search' | null>(null);
+  readonly selected = signal<Record<FilterId, string>>({ status: '', type: '', priority: '' });
+
+  readonly searchOpts: { value: 'subject' | 'caseNumber'; label: string }[] = [
+    { value: 'subject', label: 'Subject' },
+    { value: 'caseNumber', label: 'Case Number' },
+  ];
+  readonly filters: { id: FilterId; label: string; options: { value: string; label: string }[] }[] = [
+    {
+      id: 'status',
+      label: 'Status',
+      options: [
+        { value: '', label: 'All statuses' },
+        { value: 'New', label: 'New' },
+        { value: 'Investigating', label: 'Investigating' },
+        { value: 'Solution_Provided', label: 'Solution Provided' },
+        { value: 'Pending_Reply', label: 'Pending Reply' },
+        { value: 'Reopened', label: 'Reopened' },
+        { value: 'Closed', label: 'Closed' },
+        { value: 'Cancelled', label: 'Cancelled' },
+      ],
+    },
+    {
+      id: 'type',
+      label: 'Type',
+      options: [
+        { value: '', label: 'All types' },
+        { value: 'Technical', label: 'Technical' },
+        { value: 'Billing', label: 'Billing' },
+        { value: 'Account', label: 'Account' },
+        { value: 'Feature_Request', label: 'Feature Request' },
+        { value: 'Other', label: 'Other' },
+      ],
+    },
+    {
+      id: 'priority',
+      label: 'Priority',
+      options: [
+        { value: '', label: 'All priorities' },
+        { value: 'Low', label: 'Low' },
+        { value: 'Normal', label: 'Normal' },
+        { value: 'High', label: 'High' },
+        { value: 'Urgent', label: 'Urgent' },
+      ],
+    },
+  ];
+
   private router = inject(Router);
   private customerService = inject(CustomerService);
 
@@ -32,6 +81,7 @@ export class CustomerList implements OnInit {
   // Filters
   selectedStatus = signal('');
   selectedPriority = signal('');
+  selectedType = signal('');
   selectedCustomer = signal<Customer | null>(null);
 
   activeMenuId = signal<string | null>(null);
@@ -42,6 +92,8 @@ export class CustomerList implements OnInit {
   ngOnInit(): void {
     this.loadCases();
   }
+
+
   // Toggle customer action menu
   toggleListCustomerMenu(customer: Customer): void {
     this.activeMenuId.update(currentId =>
@@ -58,6 +110,44 @@ export class CustomerList implements OnInit {
         console.error('Failed to load cases:', error);
       },
     });
+  }
+
+  // filter dropdown menu
+  toggleFilter(id: FilterId | 'search') {
+    this.openFilter.update(current => (current === id ? null : id));
+  }
+
+  // selectSearchField(value: string) {
+  //   this.searchField.set(value);
+  //   this.openFilter.set(null);
+  // }
+  selectSearchField(value: 'subject' | 'caseNumber') {
+    this.searchField.set(value);
+    this.openFilter.set(null);
+  }
+  selectFilter(id: FilterId, value: string) {
+    this.selected.update(s => ({ ...s, [id]: value}));
+    this.openFilter.set(null);
+
+    if (id === 'status') this.onStatusChange(value);
+    if (id === 'priority') this.onPriorityChange(value);
+    if (id === 'type') this.onTypeChange(value);
+  }
+
+  buttonLabel(filter: (typeof this.filters)[number]) {
+    const val = this.selected()[filter.id];
+    return val ? filter.options.find(o => o.value === val)?.label : filter.label;
+  }
+
+  @HostListener('document:click', ['$event.target'])
+  onDocumentClick(target: EventTarget | null) {
+    if (!(target instanceof Element) || !target.closest('[data-filter]')) {
+      this.openFilter.set(null);
+    }
+  }
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.openFilter.set(null);
   }
     // Filter cases
   filtered = computed(() => {
@@ -88,6 +178,10 @@ export class CustomerList implements OnInit {
   // Priority filter
   onPriorityChange(value: string): void {
     this.selectedPriority.set(value);
+  }
+
+  onTypeChange(value: string): void {
+    this.selectedType.set(value);
   }
   // Toggle dropdown
   toggleCustomerMenu() {

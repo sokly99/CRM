@@ -1,26 +1,40 @@
-/* You can add global styles to this file, and also import other style files */
 
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @layer components {
   .crm-page {
-    @apply space-y-5 rounded-2xl bg-blue-50 p-4 text-slate-900;
+    @apply space-y-5 rounded-2xl bg-slate-50 p-4 text-slate-900;
   }
 
   .crm-card {
-    @apply min-h-72 overflow-x-auto rounded-xl border border-blue-100 bg-white;
+    @apply min-h-72 overflow-x-auto rounded-xl border border-slate-200 bg-white;
   }
 
   .crm-table {
-    @apply w-full min-w-275 border-collapse text-left text-[13px];
+    @apply w-full min-w-275 border-collapse text-left text-xs;
 
-    & th { @apply bg-blue-100 px-3 py-3 text-xs font-semibold text-blue-900; }
-    & td { @apply px-3 py-3.5; }
-    & tbody tr { @apply border-t border-slate-200 transition-colors hover:bg-blue-50; }
-    & tr > :first-child { @apply pl-4; }
-    & tr > :last-child { @apply pr-4; }
+    & th {
+      @apply bg-slate-50 px-2 py-2 text-xs font-semibold text-slate-600;
+    }
+
+    & td {
+      @apply px-2 py-2;
+    }
+
+    & tbody tr {
+      @apply border-t border-slate-200 transition-colors hover:bg-slate-50;
+    }
+
+    & tr > :first-child {
+      @apply pl-3;
+    }
+
+    & tr > :last-child {
+      @apply pr-3;
+    }
   }
+
   .crm-panel {
-    @apply rounded-xl border border-blue-100 bg-white p-5;
+    @apply rounded-xl border border-slate-200 bg-white p-5;
   }
 }

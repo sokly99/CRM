@@ -14,7 +14,7 @@
       <button
         type="button"
         (click)="toggleCustomerMenu()"
-        class="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5
+        class="flex items-center gap-2 rounded-sm bg-blue-600 px-4 py-2.5
               text-sm font-medium text-white hover:bg-blue-700">
 
         Customer Case
@@ -70,94 +70,91 @@
   </div>
 
   <div class="flex flex-wrap items-center gap-3">
+    <div class="flex w-full max-w-md items-center rounded-full border border-slate-300 bg-white
+                focus-within:border-blue-500">
 
-    <div class="flex items-center max-w-xl bg-white
-                border border-slate-300 rounded-lg
-                overflow-hidden">
+      <!-- Search-by dropdown -->
+      <div class="relative" data-filter>
+        <button
+          type="button"
+          (click)="toggleFilter('search')"
+          [attr.aria-expanded]="openFilter() === 'search'"
+          class="flex items-center gap-2 whitespace-nowrap border-r border-slate-300 px-4 py-2 text-sm text-slate-700"
+        >
+          {{ searchField() === 'subject' ? 'Subject' : 'Case Number' }}
+          <lucide-icon
+            [img]="ChevronDown"
+            class="size-3 transition-transform duration-200"
+            [class.rotate-180]="openFilter() === 'search'"
+          />
+        </button>
 
-      <!-- Dropdown -->
-      <select
-        aria-label="Search by"
-        (change)="searchField.set($any($event.target).value)"
-        class="border-r border-slate-300
-              px-3 py-2.5 text-sm
-              text-slate-700 outline-none
-              cursor-pointer bg-white"
-      >
-        <option value="subject">Subject</option>
-        <option value="caseNumber">Case Number</option>
-      </select>
+        @if (openFilter() === 'search') {
+          <div class="absolute left-0 top-full z-20 mt-2 min-w-40 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+            @for (option of searchOpts; track option.value) {
+              <button
+                type="button"
+                (click)="selectSearchField(option.value)"
+                class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100"
+                [class.bg-slate-100]="searchField() === option.value"
+              >
+                {{ option.label }}
+              </button>
+            }
+          </div>
+        }
+      </div>
 
       <!-- Search input -->
       <input
-        type="text"
+        type="search"
+        aria-label="Search cases"
         placeholder="Search..."
         [value]="searchTerm()"
         (input)="onSearch($any($event.target).value)"
-        class="w-64 py-2.5 px-3
-              text-sm outline-none
-              bg-transparent"
+        class="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm outline-none"
       />
 
-      <!-- Search button -->
-      <button
-        type="button"
-        class="border-l border-slate-300 px-3 py-2.5 bg-blue-600"
-      >
-        <lucide-icon
-          [img]="Search"
-          class="size-5 text-white"
-        />
-      </button>
-
+      <lucide-icon [img]="Search" class="mr-4 size-4 text-slate-400" />
     </div>
 
     <!-- Filters aligned to the right -->
-    <div class="ml-auto flex flex-wrap items-center gap-3">
-
-      <!-- Status -->
-      <select
-        (change)="onStatusChange($any($event.target).value)"
-        class="w-fit rounded-full border border-slate-300
-              bg-white px-3 py-2.5 text-sm"
+<!-- Filters aligned to the right -->
+<div class="ml-auto flex flex-wrap items-center justify-end gap-3">
+  @for (filter of filters; track filter.id) {
+    <div class="relative" data-filter>
+      <button
+        type="button"
+        (click)="toggleFilter(filter.id)"
+        [attr.aria-expanded]="openFilter() === filter.id"
+        class="flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-300
+               bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
       >
-        <option value="">Status</option>
-        <option value="New">New</option>
-        <option value="Investigating">Investigating</option>
-        <option value="Solution_Provided">Solution Provided</option>
-        <option value="Pending_Reply">Pending Reply</option>
-        <option value="Reopened">Reopened</option>
-        <option value="Closed">Closed</option>
-        <option value="Cancelled">Cancelled</option>
-      </select>
+        {{ buttonLabel(filter) }}
+        <lucide-icon
+          [img]="ChevronDown"
+          class="size-3 transition-transform duration-200"
+          [class.rotate-180]="openFilter() === filter.id"
+        />
+      </button>
 
-      <!-- Type -->
-      <select
-        class="w-fit rounded-full border border-slate-300
-              bg-white px-3 py-2.5 text-sm"
-      >
-        <option value="">Type</option>
-        <option value="Technical">Technical</option>
-        <option value="Billing">Billing</option>
-        <option value="Account">Account</option>
-        <option value="Feature_Request">Feature Request</option>
-        <option value="Other">Other</option>
-      </select>
-
-      <!-- Priority -->
-      <select
-        (change)="onPriorityChange($any($event.target).value)"
-        class="w-fit rounded-full border border-slate-300
-              bg-white px-3 py-2.5 text-sm"
-      >
-        <option value="">Priority</option>
-        <option value="Low">Low</option>
-        <option value="Normal">Normal</option>
-        <option value="High">High</option>
-        <option value="Urgent">Urgent</option>
-      </select>
-
+      @if (openFilter() === filter.id) {
+        <div class="absolute right-0 top-full z-20 mt-2 min-w-40 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+          @for (option of filter.options; track option.value) {
+            <button
+              type="button"
+              (click)="selectFilter(filter.id, option.value)"
+              class="block w-full whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100"
+              [class.bg-slate-100]="selected()[filter.id] === option.value"
+            >
+              {{ option.label }}
+            </button>
+          }
+        </div>
+      }
     </div>
+  }
+</div>
 
   </div>
 
@@ -189,7 +186,7 @@
           >
             <td>{{ i + 1 }}</td>
 
-            <td class="font-medium text-blue-600">
+            <td class="font-medium text-black">
               {{ item.caseNo }}
             </td>
 
@@ -200,7 +197,7 @@
             <td>{{ item.employeeName }}</td>
 
             <td>
-              <span class="rounded-full px-2.5 py-1 text-xs font-medium"
+              <span class="rounded-full px-1 py-0.5 text-xs font-medium"
                 [class]="item.priority === 'Urgent' ? 'bg-red-100 text-red-700'
                   : item.priority === 'High' ? 'bg-orange-100 text-orange-700'
                   : 'bg-slate-100 text-slate-700'">{{ item.priority }}</span>
@@ -215,7 +212,7 @@
             </td>
 
             <td>
-              <span class="whitespace-nowrap rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">{{ item.status }}</span>
+              <span class="whitespace-nowrap rounded-full bg-blue-50 px-1 py-0.5 text-xs font-medium text-blue-700">{{ item.status }}</span>
             </td>
 
             <td class="text-center" (dblclick)="$event.stopPropagation()">

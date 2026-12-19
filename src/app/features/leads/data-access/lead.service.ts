@@ -8,9 +8,9 @@ const base = {
 
 @Injectable({ providedIn: 'root' })
 export class LeadService {
-  update(id: number, data: any) {
-    throw new Error('Method not implemented.');
-  }
+  // update(id: number, data: any) {
+  //   throw new Error('Method not implemented.');
+  // }
   add(data: any) {
     throw new Error('Method not implemented.');
   }
@@ -23,6 +23,15 @@ export class LeadService {
     { ...base, id: 3, name: 'Sunrise Trading Co., Ltd', type: 'Customer', status: 'Won',
       collectionDate: '2026-01-03', recordedAt: '2026-11-26T10:31:00' },
   ]);
+  getById(id: number): Lead | undefined {
+  return this.leads().find(l => l.id === id);
+}
+
+update(id: number, data: Partial<Lead>): void {
+  this.leads.update(list =>
+    list.map(l => (l.id === id ? { ...l, ...data, id } : l))
+  );
+}
   create(data: Omit<Lead, 'id'>): void {
     const newLead: Lead = {
       ...data,

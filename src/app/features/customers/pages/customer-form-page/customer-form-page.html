@@ -1,20 +1,32 @@
 <div class="p-6">
 
   <!-- Page Header -->
-  <div class="mb-6">
-    <h1 class="text-2xl font-semibold text-slate-800">
-      Create Customer
-    </h1>
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-800">
+        {{ isEditMode() ? 'Edit Lead' : 'Create Lead' }}
+      </h1>
 
-    <p class="mt-1 text-sm text-slate-500">
-      Add a new customer to your CRM system.
-    </p>
+      <p class="mt-1 text-sm text-slate-500">
+        {{ isEditMode()
+            ? 'Update the existing lead information.'
+            : 'Add a new potential customer to your sales pipeline.' }}
+      </p>
+    </div>
+      <button
+        type="button"
+        (click)="onClose()"
+        class="rounded-md border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+      >
+      Cancel
+    </button>
   </div>
 
   <!-- Customer Form -->
-  <app-customer-form
-    (close)="onCancel()"
-    (create)="onSubmit($event)">
-  </app-customer-form>
-
+   <div class="crm-card p-5">
+    <app-customer-form
+      (close)="onCancel()"
+      (create)="onSubmit($event)">
+    </app-customer-form>
+   </div>
 </div>

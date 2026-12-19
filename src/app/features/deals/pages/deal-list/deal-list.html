@@ -74,22 +74,22 @@
     }
 
     <!-- Table -->
-    <div class="max-h-[70vh] overflow-auto rounded-xl border border-neutral-200 bg-white">
-      <table class="w-full min-w-[900px] text-left text-sm">
+    <div class="crm-card max-h-[70vh] overflow-auto">
+      <table class="crm-table">
 
-        <thead class="sticky top-0 z-10 bg-white">
-          <tr class="text-neutral-400 shadow-[0_1px_0_#e5e5e5]">
-            <th class="w-12 px-5 py-4">
+        <thead class="sticky top-0 z-10">
+          <tr class="shadow-[0_1px_0_#e2e8f0]">
+            <th class="w-12">
               <input type="checkbox" aria-label="Select all deals"
                      [checked]="allSelected()" (change)="toggleAll()"
                      class="h-4 w-4 accent-[#2563eb]">
             </th>
-            <th class="px-3 py-4 font-normal">Title</th>
-            <th class="px-3 py-4 font-normal">Customer</th>
-            <th class="px-3 py-4 font-normal">Value</th>
-            <th class="px-3 py-4 font-normal">People</th>
-            <th class="px-3 py-4 font-normal">Stage</th>
-            <th class="px-3 py-4 font-normal">Closing Date</th>
+            <th>Title</th>
+            <th>Customer</th>
+            <th>Value</th>
+            <th>People</th>
+            <th>Stage</th>
+            <th>Closing Date</th>
           </tr>
         </thead>
 

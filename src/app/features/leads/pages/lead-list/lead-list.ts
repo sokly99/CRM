@@ -6,8 +6,8 @@ import { LeadService } from '../../data-access/lead.service';
 import { Lead, LeadStatus, LeadType } from '../../models/lead.model';
 import { ThemeService } from '../../../../core/theme.service';
 import { Router } from '@angular/router';
-import { LeadCreateDrawer } from '../../components/lead-create-drawer/lead-create-drawer';
 import { Plus, ChevronDown, LucideAngularModule , Settings, Eye, SquarePen, Trash2} from 'lucide-angular';
+import { CreateEdit } from '../create-edit/create-edit';
 
 type SearchField = 'name' | 'industry' | 'phone';
 
@@ -23,7 +23,7 @@ const BADGE_COLOR: Record<LeadType | LeadStatus, string> = {
 
 @Component({
   selector: 'app-lead-list',
-  imports: [DatePipe, FormsModule, LeadSummary, LeadCreateDrawer, LucideAngularModule],
+  imports: [DatePipe, FormsModule, LeadSummary, LucideAngularModule],
   templateUrl: './lead-list.html',
 })
 export class LeadList {
@@ -84,8 +84,9 @@ export class LeadList {
     console.log('New Lead:', data);
   }
   openCreateLead(): void {
-    this.selectedLead.set(null);
-    this.showLeadDrawer.set(true);
+    // this.selectedLead.set(null);
+    // this.showLeadDrawer.set(true);
+    this.router.navigate(['/leads/create-lead-page'])
   }
   // ===============================================================================
 
@@ -112,11 +113,12 @@ export class LeadList {
   }
   // ===============================================================================
   editLead(lead: Lead): void {
-    console.log('Selected lead:', lead);
-
+    console.log('editLead called', lead.id);
     this.activeMenuId = null;
-    this.selectedLead.set(lead);
-    this.showLeadDrawer.set(true);
+
+    this.router.navigate(['/leads/create-lead-page'], {
+      queryParams: { id: lead.id }
+    });
   }
 
   // Close

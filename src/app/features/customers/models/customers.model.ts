@@ -30,3 +30,14 @@ export interface Customer {
   dateReported: string | null;
   dueDate: string | null;
 }
+export interface CustomerCaseFormValue {
+  customerId: string;
+  owner: string;
+  type: string;
+  priority: string;
+  status: string;
+  contactPerson: string;
+  subject: string;
+  reportedDate: string;
+  description: string;
+}

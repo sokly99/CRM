@@ -21,7 +21,7 @@
         <button
           type="button"
           (click)="showLeadMenu.set(!showLeadMenu())"
-          class="flex h-11 cursor-pointer rounded-sm items-center gap-2 bg-blue-600 px-4 font-semibold text-white hover:bg-blue-700">
+          class="flex h-11 cursor-pointer rounded-sm items-center gap-2 bg-blue-600 px-4 font-medium text-sm text-white hover:bg-blue-700">
           Lead
           <lucide-icon
             [img]="ChevronDown"
@@ -219,11 +219,11 @@
       </table>
     </div>
   </section>
-    @if (showLeadDrawer()) {
-    <app-lead-create-drawer
-      [lead]="selectedLead()"
-      (close)="closeLeadDrawer()"
-      (save)="saveLead($event)"
-    />
-  }
+    <!-- @if (showLeadDrawer()) {
+      <app-create-edit
+        [lead]="selectedLead()"
+        (close)="closeLeadDrawer()"
+        (save)="saveLead($event)"
+      />
+    } -->
 </div>

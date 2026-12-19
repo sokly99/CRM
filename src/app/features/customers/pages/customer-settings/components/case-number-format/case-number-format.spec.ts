@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LeadCreateDrawer } from './lead-create-drawer';
+import { CaseNumberFormat } from './case-number-format';
 
-describe('LeadCreateDrawer', () => {
-  let component: LeadCreateDrawer;
-  let fixture: ComponentFixture<LeadCreateDrawer>;
+describe('CaseNumberFormat', () => {
+  let component: CaseNumberFormat;
+  let fixture: ComponentFixture<CaseNumberFormat>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LeadCreateDrawer],
+      imports: [CaseNumberFormat],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(LeadCreateDrawer);
+    fixture = TestBed.createComponent(CaseNumberFormat);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
