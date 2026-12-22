@@ -1,38 +1,39 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { finalize, forkJoin, map, timeout, timer } from 'rxjs';
+import { Observable, finalize, timeout } from 'rxjs';
 import { ApiLead, Lead, PagedResult } from '../models/lead.model';
+import { LeadDetailModel } from '../models/lead-detail.model';
 
-const MIN_LOADING_MS = 400;     // spinner shows at least this long
-const MAX_LOADING_MS = 15000;   // stop waiting after this long and show the error
+const TIMEOUT_MS = 15000; // wait 15 seconds, then show an error
 
 @Injectable({ providedIn: 'root' })
 export class LeadService {
   private http = inject(HttpClient);
   private url = 'http://localhost:5080/api/Lead';
 
+  // Data for the page
   readonly leads = signal<Lead[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
-  // POST /api/Lead/list
+  // Get the list of leads
   load(): void {
+    this.loading.set(true);   // show spinner
+    this.error.set(null);     // clear old error
+
     const body = { keyword: null, skipCount: 0, maxResultCount: 100 };
 
-    this.loading.set(true);
-    this.error.set(null);
-
-    forkJoin([
-      this.http.post<PagedResult<ApiLead>>(`${this.url}/list`, body)
-        .pipe(timeout(MAX_LOADING_MS)),
-      timer(MIN_LOADING_MS),
-    ])
+    this.http
+      .post<PagedResult<ApiLead>>(`${this.url}/list`, body)
       .pipe(
-        map(([res]) => res),
-        finalize(() => this.loading.set(false)),
+        timeout(TIMEOUT_MS),
+        finalize(() => this.loading.set(false)), // hide spinner (success or error)
       )
       .subscribe({
-        next: res => this.leads.set(res.items.map(this.toRow)),
+        next: result => {
+          const rows = result.items.map(item => this.toRow(item));
+          this.leads.set(rows);
+        },
         error: err => {
           console.error('list failed:', err);
           this.error.set('Failed to load leads.');
@@ -40,21 +41,57 @@ export class LeadService {
       });
   }
 
-  // API item -> row used by the table
-  private toRow = (a: ApiLead): Lead => ({
-    id: a.id,
-    name: a.name,
-    type: a.type,
-    status: a.status,
-    collectionDate: a.createdAt,
-    industry: a.industry?.name ?? '',
-    phone: a.phone ?? '',
-    source: a.leadSource?.name ?? '',
-    owner: '—',
-    recordedBy: a.creatorUserFullName ?? '',
-    recordedAt: a.createdAt,
-    activities: 0,
-    contacts: 0,
-    tasks: 0,
-  });
+  // POST /api/Lead/get/{id}
+  getDetail(id: number): Observable<LeadDetailModel> {
+    return this.http
+      .post<LeadDetailModel>(`${this.url}/get/${id}`, null)
+      .pipe(timeout(TIMEOUT_MS));
+  }
+
+  // POST /api/Lead/create  (check this URL in Swagger)
+  create(dto: object): Observable<unknown> {
+    return this.http
+      .post(`${this.url}/create`, dto)
+      .pipe(timeout(TIMEOUT_MS));
+  }
+
+  // POST /api/Lead/delete/{id}  (check this URL and method in Swagger)
+  delete(id: number): void {
+    this.http
+      .post(`${this.url}/delete/${id}`, null)
+      .pipe(timeout(TIMEOUT_MS))
+      .subscribe({
+        next: () => this.leads.update(list => list.filter(l => l.id !== id)),
+        error: err => {
+          console.error('delete failed:', err);
+          alert('Failed to delete lead.');
+        },
+      });
+  }
+
+  update(id: number, dto: object): Observable<unknown> {
+  return this.http
+    .post(`${this.url}/update/${id}`, dto)
+    .pipe(timeout(TIMEOUT_MS));
+}
+
+  // Change API data into a table row
+  private toRow(item: ApiLead): Lead {
+    return {
+      id: item.id,
+      name: item.name,
+      type: item.type,
+      status: item.status,
+      collectionDate: item.createdAt,
+      industry: item.industry?.name ?? '',
+      phone: item.phone ?? '',
+      source: item.leadSource?.name ?? '',
+      owner: '—',
+      recordedBy: item.creatorUserFullName ?? '',
+      recordedAt: item.createdAt,
+      activities: 0,
+      contacts: 0,
+      tasks: 0,
+    };
+  }
 }

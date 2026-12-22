@@ -1,0 +1,132 @@
+<div class="mx-auto max-w-7xl p-6">
+
+  <div class="flex items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold text-slate-800">Create Customer Case</h1>
+
+    <a routerLink="/customers"
+       class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50">
+      <span aria-hidden="true">←</span>
+      Back
+    </a>
+  </div>
+
+  <div class="mt-3 rounded-xl border border-slate-200 bg-white p-5">
+    <form [formGroup]="form" (ngSubmit)="save()"
+          class="rounded-md border border-slate-200 px-4 py-6 sm:px-8">
+
+      <h2 class="border-b border-slate-200 pb-4 text-lg font-semibold uppercase text-sky-700">
+        Customer Case Info
+      </h2>
+
+      @if (error()) {
+        <p class="mt-4 text-sm text-red-600">{{ error() }}</p>
+      }
+
+      <div class="mt-6 space-y-5 text-sm sm:pr-6">
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="customer" class="pt-3 font-medium text-slate-600 sm:text-right">
+            Customer <span class="text-red-600">*</span>
+          </label>
+          <div>
+            <select id="customer" formControlName="customerId"
+                    class="h-12 w-full rounded-md border border-slate-300 bg-white px-4">
+              <option value="">Search customer...</option>
+              @for (item of customers(); track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
+            @if (invalid('customerId')) { <p class="mt-1 text-red-600">Customer is required.</p> }
+          </div>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="owner" class="pt-3 font-medium text-slate-600 sm:text-right">
+            Owner <span class="text-red-600">*</span>
+          </label>
+          <div>
+            <select id="owner" formControlName="ownerId"
+                    class="h-12 w-full rounded-md border border-slate-300 bg-white px-4">
+              <option value="">Select owner</option>
+              @for (item of owners(); track item.id) {
+                <option [value]="item.id">{{ item.name }}</option>
+              }
+            </select>
+            @if (invalid('ownerId')) { <p class="mt-1 text-red-600">Owner is required.</p> }
+          </div>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="type" class="pt-3 font-medium text-slate-600 sm:text-right">
+            Type <span class="text-red-600">*</span>
+          </label>
+          <div>
+            <select id="type" formControlName="type"
+                    class="h-12 w-full rounded-md border border-slate-300 bg-white px-4">
+              <option value="">Select type</option>
+              <option value="Technical">Technical</option>
+              <option value="Billing">Billing</option>
+              <option value="Account">Account</option>
+              <option value="Feature_Request">Feature Request</option>
+              <option value="Other">Other</option>
+            </select>
+            @if (invalid('type')) { <p class="mt-1 text-red-600">Type is required.</p> }
+          </div>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="priority" class="pt-3 font-medium text-slate-600 sm:text-right">Priority</label>
+          <select id="priority" formControlName="priority"
+                  class="h-12 w-full rounded-md border border-slate-300 bg-white px-4">
+            <option value="Low">Low</option>
+            <option value="Normal">Normal</option>
+            <option value="High">High</option>
+            <option value="Urgent">Urgent</option>
+          </select>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="status" class="pt-3 font-medium text-slate-600 sm:text-right">Status</label>
+          <input id="status" value="Reported" readonly
+                 class="h-12 w-full rounded-md border border-slate-300 bg-slate-100 px-4 text-slate-500" />
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="contact" class="pt-3 font-medium text-slate-600 sm:text-right">Contact Person</label>
+          <input id="contact" formControlName="contactPerson" placeholder="Enter contact person or phone number"
+                 class="h-12 w-full rounded-md border border-slate-300 bg-white px-4" />
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="subject" class="pt-3 font-medium text-slate-600 sm:text-right">
+            Subject <span class="text-red-600">*</span>
+          </label>
+          <div>
+            <input id="subject" formControlName="subject" placeholder="Enter subject"
+                   class="h-12 w-full rounded-md border border-slate-300 bg-white px-4" />
+            @if (invalid('subject')) { <p class="mt-1 text-red-600">Subject is required.</p> }
+          </div>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="due" class="pt-3 font-medium text-slate-600 sm:text-right">Due Date</label>
+          <input id="due" type="date" formControlName="dueDate"
+                 class="h-12 w-full rounded-md border border-slate-300 bg-white px-4" />
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="description" class="pt-3 font-medium text-slate-600 sm:text-right">Description</label>
+          <textarea id="description" formControlName="description" rows="4" placeholder="Enter description"
+                    class="w-full rounded-md border border-slate-300 bg-white px-4 py-3"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end border-t border-slate-200 pt-4">
+        <button type="submit" [disabled]="saving()"
+                class="rounded-md bg-sky-700 px-5 py-2 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-50">
+          {{ saving() ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

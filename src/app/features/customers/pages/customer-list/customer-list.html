@@ -1,103 +1,61 @@
-<div class="crm-page">
-
-  <!-- Page Header -->
-  <div class="flex items-center justify-between">
+<div class="crm-page min-h-screen font-sans text-[13px] font-medium leading-5 text-slate-700 antialiased">
+  <!-- Header -->
+  <header class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="text-xl font-semibold text-slate-900">
-        Customer Cases
-      </h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Customer Cases</h1>
+      <p class="mt-0.5 font-medium text-slate-600">Showing {{ filtered().length }} cases</p>
     </div>
 
+    <!-- Customer Case menu -->
     <div class="relative">
-
-      <!-- Dropdown Button -->
-      <button
-        type="button"
-        (click)="toggleCustomerMenu()"
-        class="flex items-center gap-2 rounded-sm bg-blue-600 px-4 py-2.5
-              text-sm font-medium text-white hover:bg-blue-700">
-
+      <button type="button" (click)="toggleCustomerMenu()"
+              class="flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 font-semibold text-white transition hover:bg-blue-700"
+              aria-haspopup="menu" [attr.aria-expanded]="showCustomerMenu()">
         Customer Case
-
-        <lucide-icon
-          [img]="ChevronDown"
-          class="h-4 w-4 transition-transform duration-200"
-          [class.rotate-180]="showCustomerMenu()"
-        />
+        <lucide-icon [img]="ChevronDown" class="size-4 transition-transform duration-200"
+                     [class.rotate-180]="showCustomerMenu()"></lucide-icon>
       </button>
 
-      <!-- Dropdown Menu -->
       @if (showCustomerMenu()) {
-        <div
-          class="absolute right-0 top-full z-30 mt-1 w-fit rounded-md
-                border border-slate-200 bg-white py-1 shadow-lg">
+        <button type="button" class="fixed inset-0 z-20 cursor-default"
+                aria-label="Close menu" tabindex="-1" (click)="toggleCustomerMenu()"></button>
 
-          <button
-            type="button"
-            (click)="openCreateCase()"
-            class="w-full whitespace-nowrap px-3 py-2 text-left
-                  text-sm hover:bg-slate-100">
-
-            <lucide-icon
-              [img]="Plus"
-              [size]="16"
-              class="mr-2 inline">
-            </lucide-icon>
-
+        <div role="menu"
+             class="absolute right-0 top-full z-30 mt-1.5 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl ring-1 ring-black/5">
+          <button type="button" role="menuitem" (click)="openCreateCase()"
+                  class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-semibold text-slate-700 transition hover:bg-slate-100">
+            <lucide-icon [img]="Plus" class="size-4 text-slate-400"></lucide-icon>
             New Customer Case
           </button>
-
-          <button
-            type="button"
-            (click)="openCustomerSettings()"
-            class="w-full whitespace-nowrap px-3 py-2 text-left
-                  text-sm hover:bg-slate-100">
-
-            <lucide-icon
-              [img]="Settings"
-              [size]="16"
-              class="mr-2 inline">
-            </lucide-icon>
-
+          <button type="button" role="menuitem" (click)="openCustomerSettings()"
+                  class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-semibold text-slate-700 transition hover:bg-slate-100">
+            <lucide-icon [img]="Settings" class="size-4 text-slate-400"></lucide-icon>
             Customer Settings
           </button>
-
         </div>
       }
-
     </div>
+  </header>
 
-  </div>
-
-  <div class="flex flex-wrap items-center gap-3">
-    <div class="flex w-full max-w-md items-center rounded-full border border-slate-300 bg-white
-                focus-within:border-blue-500">
-
-      <!-- Search-by dropdown -->
-      <div class="relative" data-filter>
-        <button
-          type="button"
-          (click)="toggleFilter('search')"
-          [attr.aria-expanded]="openFilter() === 'search'"
-          class="flex items-center gap-2 whitespace-nowrap border-r border-slate-300 px-4 py-2 text-sm text-slate-700"
-        >
+  <!-- Search & filter bar -->
+  <section class="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 bg-white px-4 py-3">
+    <!-- Search -->
+    <div class="flex h-9 max-w-full rounded-lg border border-slate-300 bg-white focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+      <div class="relative border-r border-slate-300" data-filter>
+        <button type="button" (click)="toggleFilter('search')"
+                [attr.aria-expanded]="openFilter() === 'search'"
+                class="flex h-full w-36 cursor-pointer items-center justify-between gap-2 rounded-l-lg bg-slate-50 px-3 font-semibold text-slate-800 hover:bg-slate-100">
           {{ searchField() === 'subject' ? 'Subject' : 'Case Number' }}
-          <lucide-icon
-            [img]="ChevronDown"
-            class="size-3 transition-transform duration-200"
-            [class.rotate-180]="openFilter() === 'search'"
-          />
+          <lucide-icon [img]="ChevronDown" class="size-4 text-slate-500 transition-transform duration-200"
+                       [class.rotate-180]="openFilter() === 'search'"></lucide-icon>
         </button>
 
         @if (openFilter() === 'search') {
-          <div class="absolute left-0 top-full z-20 mt-2 min-w-40 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+          <div class="absolute left-0 top-full z-30 mt-1.5 min-w-40 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
             @for (option of searchOpts; track option.value) {
-              <button
-                type="button"
-                (click)="selectSearchField(option.value)"
-                class="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100"
-                [class.bg-slate-100]="searchField() === option.value"
-              >
+              <button type="button" (click)="selectSearchField(option.value)"
+                      class="block w-full cursor-pointer rounded-lg px-2.5 py-2 text-left font-semibold hover:bg-slate-100"
+                      [class.bg-slate-100]="searchField() === option.value">
                 {{ option.label }}
               </button>
             }
@@ -105,214 +63,134 @@
         }
       </div>
 
-      <!-- Search input -->
-      <input
-        type="search"
-        aria-label="Search cases"
-        placeholder="Search..."
-        [value]="searchTerm()"
-        (input)="onSearch($any($event.target).value)"
-        class="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm outline-none"
-      />
+      <input class="w-64 min-w-0 bg-white px-3 font-medium text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
+             type="search" placeholder="Search..." aria-label="Search cases"
+             [value]="searchTerm()" (input)="onSearch($any($event.target).value)" />
 
-      <lucide-icon [img]="Search" class="mr-4 size-4 text-slate-400" />
+      <span class="flex w-10 items-center justify-center rounded-r-[7px] bg-blue-600 text-white" aria-hidden="true">
+        <lucide-icon [img]="Search" class="size-4"></lucide-icon>
+      </span>
     </div>
 
-    <!-- Filters aligned to the right -->
-<!-- Filters aligned to the right -->
-<div class="ml-auto flex flex-wrap items-center justify-end gap-3">
-  @for (filter of filters; track filter.id) {
-    <div class="relative" data-filter>
-      <button
-        type="button"
-        (click)="toggleFilter(filter.id)"
-        [attr.aria-expanded]="openFilter() === filter.id"
-        class="flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-300
-               bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
-      >
-        {{ buttonLabel(filter) }}
-        <lucide-icon
-          [img]="ChevronDown"
-          class="size-3 transition-transform duration-200"
-          [class.rotate-180]="openFilter() === filter.id"
-        />
-      </button>
+    <!-- Filters -->
+    <div class="flex flex-wrap items-center gap-2">
+      @for (filter of filters; track filter.id) {
+        <div class="relative" data-filter>
+          <button type="button" (click)="toggleFilter(filter.id)"
+                  [attr.aria-expanded]="openFilter() === filter.id"
+                  class="flex h-9 min-w-36 cursor-pointer items-center justify-between gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 font-semibold text-slate-800 transition hover:border-slate-400">
+            {{ buttonLabel(filter) }}
+            <lucide-icon [img]="ChevronDown" class="size-4 text-slate-500 transition-transform duration-200"
+                         [class.rotate-180]="openFilter() === filter.id"></lucide-icon>
+          </button>
 
-      @if (openFilter() === filter.id) {
-        <div class="absolute right-0 top-full z-20 mt-2 min-w-40 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
-          @for (option of filter.options; track option.value) {
-            <button
-              type="button"
-              (click)="selectFilter(filter.id, option.value)"
-              class="block w-full whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100"
-              [class.bg-slate-100]="selected()[filter.id] === option.value"
-            >
-              {{ option.label }}
-            </button>
+          @if (openFilter() === filter.id) {
+            <div class="absolute right-0 top-full z-30 mt-1.5 min-w-40 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
+              @for (option of filter.options; track option.value) {
+                <button type="button" (click)="selectFilter(filter.id, option.value)"
+                        class="block w-full cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-2 text-left font-semibold hover:bg-slate-100"
+                        [class.bg-slate-100]="selected()[filter.id] === option.value">
+                  {{ option.label }}
+                </button>
+              }
+            </div>
           }
         </div>
       }
     </div>
-  }
-</div>
+  </section>
 
-  </div>
-
-  <!-- Cases Table -->
-  <div class="crm-card">
-
-    <table class="crm-table">
-
-      <thead>
-        <tr>
-          <th>No.</th>
-          <th>Case No.</th>
-          <th>Customer</th>
-          <th>Subject</th>
-          <th>Assigned To</th>
-          <th>Priority</th>
-          <th>Reported Date</th>
-          <th>Due Date</th>
-          <th>Status</th>
-          <th class="text-center">Actions</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        @for (item of filtered(); track item.id; let i = $index) {
-          <tr
-            class="active:bg-blue-100"
-            (dblclick)="viewCustomer(item)"
-          >
-            <td>{{ i + 1 }}</td>
-
-            <td class="font-medium text-black">
-              {{ item.caseNo }}
-            </td>
-
-            <td>{{ item.customerName }}</td>
-
-            <td>{{ item.subject }}</td>
-
-            <td>{{ item.employeeName }}</td>
-
-            <td>
-              <span class="rounded-full px-1 py-0.5 text-xs font-medium"
-                [class]="item.priority === 'Urgent' ? 'bg-red-100 text-red-700'
-                  : item.priority === 'High' ? 'bg-orange-100 text-orange-700'
-                  : 'bg-slate-100 text-slate-700'">{{ item.priority }}</span>
-            </td>
-
-            <td>
-              {{ item.dateReported }}
-            </td>
-
-            <td>
-              {{ item.dueDate }}
-            </td>
-
-            <td>
-              <span class="whitespace-nowrap rounded-full bg-blue-50 px-1 py-0.5 text-xs font-medium text-blue-700">{{ item.status }}</span>
-            </td>
-
-            <td class="text-center" (dblclick)="$event.stopPropagation()">
-              <div class="relative inline-block">
-
-                <!-- Action Button -->
-                <button
-                  type="button"
-                  (click)="toggleListCustomerMenu(item)"
-                  class="inline-flex size-9 items-center justify-center gap-1 rounded-sm
-                        text-slate-600 transition-colors hover:bg-slate-100
-                        focus-visible:outline-2 focus-visible:outline-blue-500"
-                  [attr.aria-label]="'Actions for ' + item.customerName"
-                  [attr.aria-expanded]="activeMenuId() === item.id"
-                  aria-haspopup="true"
-                >
-                  <lucide-icon
-                    [img]="Settings"
-                    class="size-4"
-                  />
-
-                  <lucide-icon
-                    [img]="ChevronDown"
-                    class="size-3 transition-transform duration-200"
-                    [class.rotate-180]="activeMenuId() === item.id"
-                  />
-                </button>
-
-                <!-- Dropdown Menu -->
-                @if (activeMenuId() === item.id) {
-                  <div
-                    class="absolute right-0 top-full z-30 mt-2 min-w-40
-                          overflow-hidden rounded-md border border-slate-200
-                          bg-white py-1 text-sm shadow-lg"
-                  >
-
-                    <!-- View -->
-                    <button
-                      type="button"
-                      (click)="viewCustomer(item)"
-                      class="flex w-full items-center gap-3 px-3 py-2
-                            text-left text-slate-700 transition-colors
-                            hover:bg-slate-100"
-                    >
-                      <lucide-icon
-                        [img]="Eye"
-                        class="size-4 shrink-0 text-slate-500"
-                      />
-                      <span>View Customer</span>
-                    </button>
-
-                    <!-- Edit -->
-                    <button
-                      type="button"
-                      (click)="editCustomer(item)"
-                      class="flex w-full items-center gap-3 px-3 py-2
-                            text-left text-slate-700 transition-colors
-                            hover:bg-slate-100"
-                    >
-                      <lucide-icon
-                        [img]="SquarePen"
-                        class="size-4 shrink-0 text-slate-500"
-                      />
-                      <span>Edit Customer</span>
-                    </button>
-
-                    <!-- Divider -->
-                    <div class="my-1 border-t border-slate-100"></div>
-
-                    <!-- Delete -->
-                    <button
-                      type="button"
-                      (click)="deleteCustomer(item)"
-                      class="flex w-full items-center gap-3 px-3 py-2
-                            text-left text-red-600 transition-colors
-                            hover:bg-red-50"
-                    >
-                      <lucide-icon
-                        [img]="Trash2"
-                        class="size-4 shrink-0"
-                      />
-                      <span>Delete Customer</span>
-                    </button>
-
-                  </div>
-                }
-
-              </div>
-            </td>
+  <!-- Table -->
+  <section class="mt-4 overflow-hidden border-y border-slate-200 bg-white">
+    <div class="min-h-72 overflow-x-auto">
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr class="border-b border-slate-300 bg-white text-xs font-semibold text-slate-900">
+            <th class="px-4 py-2.5 font-semibold">No.</th>
+            <th class="px-3 py-2.5 font-semibold">Case No.</th>
+            <th class="px-3 py-2.5 font-semibold">Customer</th>
+            <th class="px-3 py-2.5 font-semibold">Subject</th>
+            <th class="px-3 py-2.5 font-semibold">Assigned To</th>
+            <th class="px-3 py-2.5 font-semibold">Priority</th>
+            <th class="px-3 py-2.5 font-semibold">Reported Date</th>
+            <th class="px-3 py-2.5 font-semibold">Due Date</th>
+            <th class="px-3 py-2.5 font-semibold">Status</th>
+            <th class="px-3 py-2.5"><span class="sr-only">Actions</span></th>
           </tr>
-        } @empty {
-          <tr>
-            <td colspan="10" class="px-4 py-10 text-center text-slate-500">
-              No customer cases found.
-            </td>
-          </tr>
-        }
-      </tbody>
+        </thead>
 
-    </table>
-  </div>
+        <tbody class="divide-y divide-slate-100">
+          @for (item of filtered(); track item.id) {
+            <tr (dblclick)="viewCustomer(item)" class="transition-colors hover:bg-slate-50 active:bg-slate-100">
+              <td class="px-4 py-2 font-semibold tabular-nums text-slate-500">{{ $index + 1 }}</td>
+              <td class="whitespace-nowrap px-3 py-2 font-bold text-slate-900">{{ item.caseNo }}</td>
+              <td class="px-3 py-2 text-slate-800">{{ item.customerName }}</td>
+              <td class="px-3 py-2 text-slate-800">{{ item.subject }}</td>
+              <td class="px-3 py-2 text-slate-800">{{ item.employeeName }}</td>
+              <td class="px-3 py-2">
+                <span class="inline-block whitespace-nowrap rounded-[3px] px-2 py-0.5 text-[11px] font-semibold leading-4"
+                      [class]="badge[item.priority] ?? 'bg-slate-100 text-slate-700'">
+                  {{ item.priority }}
+                </span>
+              </td>
+              <td class="whitespace-nowrap px-3 py-2 text-slate-800">{{ item.dateReported }}</td>
+              <td class="whitespace-nowrap px-3 py-2 text-slate-800">{{ item.dueDate }}</td>
+              <td class="px-3 py-2">
+                <span class="inline-block whitespace-nowrap rounded-[3px] px-2 py-0.5 text-[11px] font-semibold leading-4"
+                      [class]="badge[item.status] ?? 'bg-slate-100 text-slate-700'">
+                  {{ item.status.replaceAll('_', ' ') }}
+                </span>
+              </td>
 
+              <!-- Actions -->
+              <td class="px-3 py-2 text-right" (dblclick)="$event.stopPropagation()">
+                <div class="relative inline-block text-left">
+                  <button type="button" (click)="toggleListCustomerMenu(item)"
+                          class="group inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-500"
+                          aria-haspopup="menu" [attr.aria-expanded]="activeMenuId() === item.id"
+                          [attr.aria-label]="'Actions for ' + item.caseNo">
+                    <lucide-icon [img]="Settings" class="size-4 transition-transform duration-300 group-hover:rotate-45"></lucide-icon>
+                    <lucide-icon [img]="ChevronDown" class="size-3 text-slate-400 transition-transform duration-200"
+                                 [class.rotate-180]="activeMenuId() === item.id"></lucide-icon>
+                  </button>
+
+                  @if (activeMenuId() === item.id) {
+                    <button type="button" class="fixed inset-0 z-20 cursor-default"
+                            aria-label="Close menu" tabindex="-1"
+                            (click)="toggleListCustomerMenu(item)"></button>
+
+                    <div role="menu"
+                         class="absolute right-0 top-full z-30 mt-1.5 w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl ring-1 ring-black/5">
+                      <button type="button" role="menuitem" (click)="viewCustomer(item)"
+                              class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-semibold text-slate-700 transition hover:bg-slate-100">
+                        <lucide-icon [img]="Eye" class="size-4 text-slate-400"></lucide-icon>
+                        View case
+                      </button>
+                      <button type="button" role="menuitem" (click)="editCustomer(item)"
+                              class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-semibold text-slate-700 transition hover:bg-slate-100">
+                        <lucide-icon [img]="SquarePen" class="size-4 text-slate-400"></lucide-icon>
+                        Edit case
+                      </button>
+
+                      <div class="my-1.5 border-t border-slate-100"></div>
+
+                      <button type="button" role="menuitem" (click)="deleteCustomer(item)"
+                              class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left font-semibold text-red-600 transition hover:bg-red-50">
+                        <lucide-icon [img]="Trash2" class="size-4"></lucide-icon>
+                        Delete case
+                      </button>
+                    </div>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="10" class="py-16 text-center font-medium text-slate-500">No customer cases found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>

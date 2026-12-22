@@ -1,15 +1,15 @@
-import { CustomerService } from "./../../data-access/customer.service";
 import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Customer } from "../../models/customers.model";
-import { ChevronDown, Eye, LucideAngularModule, Plus, Search, Settings, SquarePen, Trash2 } from "lucide-angular";
+import { ChevronDown, Eye, LucideAngularModule, Plus, Search, Settings, SquarePen, Trash2 } from 'lucide-angular';
+import { CustomerService } from '../../data-access/customer.service';
+import { Customer } from '../../models/customers.model';
 
 type FilterId = 'status' | 'type' | 'priority';
+
 @Component({
   selector: 'app-customer-list',
   imports: [LucideAngularModule],
   templateUrl: './customer-list.html',
-  styleUrl: './customer-list.css',
 })
 export class CustomerList implements OnInit {
   readonly ChevronDown = ChevronDown;
@@ -20,6 +20,21 @@ export class CustomerList implements OnInit {
   readonly Trash2 = Trash2;
   readonly Search = Search;
 
+  // Badge colors for status and priority
+  readonly badge: Record<string, string> = {
+    New: 'bg-blue-100 text-blue-700',
+    Investigating: 'bg-amber-100 text-amber-700',
+    Solution_Provided: 'bg-indigo-100 text-indigo-700',
+    Pending_Reply: 'bg-purple-100 text-purple-700',
+    Reopened: 'bg-orange-100 text-orange-700',
+    Closed: 'bg-green-100 text-green-700',
+    Cancelled: 'bg-red-100 text-red-700',
+    Low: 'bg-slate-100 text-slate-700',
+    Normal: 'bg-blue-100 text-blue-700',
+    High: 'bg-orange-100 text-orange-700',
+    Urgent: 'bg-red-100 text-red-700',
+  };
+
   readonly openFilter = signal<FilterId | 'search' | null>(null);
   readonly selected = signal<Record<FilterId, string>>({ status: '', type: '', priority: '' });
 
@@ -27,6 +42,7 @@ export class CustomerList implements OnInit {
     { value: 'subject', label: 'Subject' },
     { value: 'caseNumber', label: 'Case Number' },
   ];
+
   readonly filters: { id: FilterId; label: string; options: { value: string; label: string }[] }[] = [
     {
       id: 'status',
@@ -71,85 +87,16 @@ export class CustomerList implements OnInit {
   private customerService = inject(CustomerService);
 
   showCustomerMenu = signal(false);
-
-  // Store cases
   cases = signal<Customer[]>([]);
-
-  // Search
   searchTerm = signal('');
-
-  // Filters
   selectedStatus = signal('');
   selectedPriority = signal('');
   selectedType = signal('');
   selectedCustomer = signal<Customer | null>(null);
-
   activeMenuId = signal<string | null>(null);
   searchField = signal<'subject' | 'caseNumber'>('subject');
 
-
-  // Load cases from service
-  ngOnInit(): void {
-    this.loadCases();
-  }
-
-
-  // Toggle customer action menu
-  toggleListCustomerMenu(customer: Customer): void {
-    this.activeMenuId.update(currentId =>
-      currentId === customer.id ? null : customer.id
-    );
-  }
-
-  loadCases(): void {
-    this.customerService.getCustomers().subscribe({
-      next: (data) => {
-        this.cases.set(data);
-      },
-      error: (error) => {
-        console.error('Failed to load cases:', error);
-      },
-    });
-  }
-
-  // filter dropdown menu
-  toggleFilter(id: FilterId | 'search') {
-    this.openFilter.update(current => (current === id ? null : id));
-  }
-
-  // selectSearchField(value: string) {
-  //   this.searchField.set(value);
-  //   this.openFilter.set(null);
-  // }
-  selectSearchField(value: 'subject' | 'caseNumber') {
-    this.searchField.set(value);
-    this.openFilter.set(null);
-  }
-  selectFilter(id: FilterId, value: string) {
-    this.selected.update(s => ({ ...s, [id]: value}));
-    this.openFilter.set(null);
-
-    if (id === 'status') this.onStatusChange(value);
-    if (id === 'priority') this.onPriorityChange(value);
-    if (id === 'type') this.onTypeChange(value);
-  }
-
-  buttonLabel(filter: (typeof this.filters)[number]) {
-    const val = this.selected()[filter.id];
-    return val ? filter.options.find(o => o.value === val)?.label : filter.label;
-  }
-
-  @HostListener('document:click', ['$event.target'])
-  onDocumentClick(target: EventTarget | null) {
-    if (!(target instanceof Element) || !target.closest('[data-filter]')) {
-      this.openFilter.set(null);
-    }
-  }
-  @HostListener('document:keydown.escape')
-  onEscape() {
-    this.openFilter.set(null);
-  }
-    // Filter cases
+  // Filter cases
   filtered = computed(() => {
     const search = this.searchTerm().trim().toLowerCase();
     const status = this.selectedStatus();
@@ -165,17 +112,61 @@ export class CustomerList implements OnInit {
     });
   });
 
-  // Search handler
+  ngOnInit(): void {
+    this.loadCases();
+  }
+
+  loadCases(): void {
+    this.customerService.getCustomers().subscribe({
+      next: data => this.cases.set(data),
+      error: error => console.error('Failed to load cases:', error),
+    });
+  }
+
+  // Filter dropdowns
+  toggleFilter(id: FilterId | 'search'): void {
+    this.openFilter.update(current => (current === id ? null : id));
+  }
+
+  selectSearchField(value: 'subject' | 'caseNumber'): void {
+    this.searchField.set(value);
+    this.openFilter.set(null);
+  }
+
+  selectFilter(id: FilterId, value: string): void {
+    this.selected.update(s => ({ ...s, [id]: value }));
+    this.openFilter.set(null);
+
+    if (id === 'status') this.onStatusChange(value);
+    if (id === 'priority') this.onPriorityChange(value);
+    if (id === 'type') this.onTypeChange(value);
+  }
+
+  buttonLabel(filter: (typeof this.filters)[number]) {
+    const val = this.selected()[filter.id];
+    return val ? filter.options.find(o => o.value === val)?.label : filter.label;
+  }
+
+  @HostListener('document:click', ['$event.target'])
+  onDocumentClick(target: EventTarget | null): void {
+    if (!(target instanceof Element) || !target.closest('[data-filter]')) {
+      this.openFilter.set(null);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.openFilter.set(null);
+  }
+
   onSearch(value: string): void {
     this.searchTerm.set(value);
   }
 
-  // Status filter
   onStatusChange(value: string): void {
     this.selectedStatus.set(value);
   }
 
-  // Priority filter
   onPriorityChange(value: string): void {
     this.selectedPriority.set(value);
   }
@@ -183,37 +174,38 @@ export class CustomerList implements OnInit {
   onTypeChange(value: string): void {
     this.selectedType.set(value);
   }
-  // Toggle dropdown
-  toggleCustomerMenu() {
+
+  // Header menu
+  toggleCustomerMenu(): void {
     this.showCustomerMenu.update(value => !value);
   }
-  // Create case
+
   openCreateCase(): void {
-    console.log('Open Create Case');
     this.router.navigate(['/customers/create']);
   }
-  openCustomerSettings(): void {
 
+  openCustomerSettings(): void {
     this.selectedCustomer.set(null);
     this.router.navigate(['/customers/settings']);
-    console.log('Open Customer settings');
   }
-  // ==============================================================
-  viewCustomer(customer: Customer) {
-    this.activeMenuId.set(null);
 
+  // Row actions
+  toggleListCustomerMenu(customer: Customer): void {
+    this.activeMenuId.update(currentId => (currentId === customer.id ? null : customer.id));
+  }
+
+  viewCustomer(customer: Customer): void {
+    this.activeMenuId.set(null);
     this.router.navigate(['/customers', customer.id]);
   }
 
-  editCustomer(customer: Customer) {
+  editCustomer(customer: Customer): void {
     this.activeMenuId.set(null);
-
     this.router.navigate(['/customers', customer.id, 'edit']);
   }
 
-  deleteCustomer(customer: Customer) {
+  deleteCustomer(customer: Customer): void {
     this.activeMenuId.set(null);
-
     console.log('Delete customer:', customer.id);
   }
 }

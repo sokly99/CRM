@@ -7,7 +7,7 @@ import { Investigation } from './components/investigation/investigation';
 import { Reopen } from './components/reopen/reopen';
 import { Resolution } from './components/resolution/resolution';
 import { WaitCustomerReply } from './components/wait-customer-reply/wait-customer-reply';
-
+import { RouterLink } from '@angular/router';
 const TABS = [
   { id: 'details',             label: 'Details',             action: 'Edit Details' },
   { id: 'investigation',       label: 'Investigation',       action: '+ Add Investigation' },
@@ -23,7 +23,7 @@ type CustomerDetailTab = (typeof TABS)[number]['id'];
 
 @Component({
   selector: 'app-customer-detail',
-  imports: [Details, Investigation, Resolution, WaitCustomerReply,
+  imports: [RouterLink,Details, Investigation, Resolution, WaitCustomerReply,
             Reopen, Close, Cancel, History],
   templateUrl: './customer-detail.html',
   
