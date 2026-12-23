@@ -1,8 +1,8 @@
 
 using Crm.Application.Industries;
 using Crm.Application.Leads;
+using Crm.Application.LeadSources;
 using Crm.Infrastructure.Persistence;
-using Crm.Infrastructure.Repositories;
 using Crm.Infrastructure.Repository;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
@@ -34,6 +34,9 @@ builder.Services.AddScoped<ILeadManager, LeadManager>();
 
 builder.Services.AddScoped<IIndustryManager, IndustryManager>();
 builder.Services.AddScoped<IIndustryRepository, IndustryRepository>();
+
+builder.Services.AddScoped<ILeadSourceRepository, LeadSourceRepository>();
+builder.Services.AddScoped<ILeadSourceManager, LeadSourceManager>();
 
 
 

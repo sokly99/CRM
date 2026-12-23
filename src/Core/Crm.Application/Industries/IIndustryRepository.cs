@@ -1,4 +1,3 @@
-using Crm.Application.Industries.Dtos;
 using Crm.Domain.Entities;
 
 namespace Crm.Application.Industries;

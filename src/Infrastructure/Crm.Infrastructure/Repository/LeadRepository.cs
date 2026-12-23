@@ -7,7 +7,7 @@ using Crm.Domain.Entities;
 using Crm.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace Crm.Infrastructure.Repositories;
+namespace Crm.Infrastructure.Repository;
 
 public class LeadRepository : ILeadRepository
 {
