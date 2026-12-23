@@ -48,10 +48,10 @@ public class AppDbContext : DbContext
         {
             e.ToTable("industries");
             e.HasKey(x => x.Id);
-            e.Property(x => x.Name).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Name).HasMaxLength(100).IsRequired();
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             
-            e.HasIndex(x => x.Name).IsUnique().HasFilter("\"IsDeleted\" = false");
+            e.HasIndex(x => new { x.IdFromTenant, x.Name }).IsUnique().HasFilter("\"IsDeleted\" = false");
             e.HasQueryFilter(x => !x.IsDeleted);
         });
 

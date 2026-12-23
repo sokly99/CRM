@@ -1,7 +1,9 @@
 
+using Crm.Application.Industries;
 using Crm.Application.Leads;
 using Crm.Infrastructure.Persistence;
 using Crm.Infrastructure.Repositories;
+using Crm.Infrastructure.Repository;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
 var builder = WebApplication.CreateBuilder(args);
@@ -30,7 +32,8 @@ builder.Services.AddScoped<ILeadRepository, LeadRepository>();
 //builder.Services.AddScoped<ICompanyManager, CompanyManager>();
 builder.Services.AddScoped<ILeadManager, LeadManager>();
 
-
+builder.Services.AddScoped<IIndustryManager, IndustryManager>();
+builder.Services.AddScoped<IIndustryRepository, IndustryRepository>();
 
 
 

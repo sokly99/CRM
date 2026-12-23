@@ -2,11 +2,6 @@
 using Crm.Application.DTOs.lead;
 using Crm.Application.Leads.Dtos;
 using Crm.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Crm.Application.Leads
 {

@@ -4,8 +4,6 @@ using Crm.Application.DTOs.lead;
 using Crm.Application.Leads;
 using Crm.Application.Leads.Dtos;
 
-using Crm.Domain.Entities;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Crm.WebApi.Controllers.Leads
