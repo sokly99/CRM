@@ -16,19 +16,19 @@ public class IndustryController : ControllerBase
     }
     
     [HttpGet]
-    public async Task<IActionResult> List()
+    public async Task<IActionResult> ListIndustry([FromQuery] GetIndustryListInput input)
     {
-        var industries = await _industryManager.GetAll();
+        var result = await _industryManager.ListIndustry(input);
 
-        return Ok(industries);
+        return Ok(result);
     }
     
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
-        int tenantId = 1; // Temporary for local testing
+        // int tenantId = 1; // Temporary for local testing
 
-        var industry = await _industryManager.GetById(id, tenantId);
+        var industry = await _industryManager.GetById(id);
 
         if (industry == null)
             return NotFound();
@@ -37,45 +37,30 @@ public class IndustryController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateIndustryDto dto)
+    public async Task<IActionResult> Create([FromBody] CreateIndustryDto input)
     {
-        // Temporary tenant and user for local testing
-        int tenantId = 1;
-        long? userId = null;
 
-        var industry = await _industryManager.Create(tenantId, userId, dto);
+        var industry = await _industryManager.Create(input);
         return Ok(industry);
     }
 
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> Update(
-        int id, [FromBody] UpdateIndustryDto dto)
+    public async Task<IActionResult> Update(int id,  UpdateIndustryDto input)
     {
-        // Temporary tenant and user for local testing
-        int tenantId = 1;
-        long? userId = null;
-
-        var updated = await _industryManager.Update(
-            id,
-            tenantId,
-            userId,
-            dto
-        );
-
-        if (!updated)
+        var industry = await _industryManager.Update(id, input);
+        if (industry == null)
+        {
             return NotFound();
+        } 
 
-        return Ok(updated);
+        return Ok(industry);
     }
     [HttpPut("{id:int}/enable")]
     public async Task<IActionResult> Enable(int id)
     {
-        int tenantId = 0;
-        long? userId = null;
+        var result = await _industryManager.Enable(id);
 
-        var result = await _industryManager.Enable(id, tenantId, userId);
-
-        if (!result)
+        if (result == null)
             return NotFound();
 
         return NoContent();
@@ -84,12 +69,9 @@ public class IndustryController : ControllerBase
     [HttpPut("{id:int}/disable")]
     public async Task<IActionResult> Disable(int id)
     {
-        int tenantId = 0;
-        long? userId = null;
+        var result = await _industryManager.Disable(id);
 
-        var result = await _industryManager.Disable(id, tenantId, userId);
-
-        if (!result)
+        if (result == null)
             return NotFound();
 
         return NoContent();
@@ -98,16 +80,13 @@ public class IndustryController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        // int tenantId = 1;
-        long? userId = null;
 
-        var deleted = await _industryManager.Delete(
-            id,
-            userId
-        );
+        var deleted = await _industryManager.Delete(id);
 
         if (!deleted)
+        {
             return NotFound();
+        }
 
         return NoContent();
     }

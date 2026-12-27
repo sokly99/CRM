@@ -1,14 +1,15 @@
 // ILeadSourceManager.cs
+using Crm.Application.Common.Dtos;
 using Crm.Application.LeadSources.Dtos;
+using Crm.Domain.Entities;
 
 namespace Crm.Application.LeadSources;
 
 public interface ILeadSourceManager
 {
-    Task<List<LeadSourceDto>> GetAll(int tenantId);
-    Task<LeadSourceDto?> GetById(int id, int tenantId);
-    Task<LeadSourceDto> Create(int tenantId, long? userId, CreateLeadSource input);
-    Task<LeadSourceDto?> Update(int id, int tenantId, long? userId, UpdateLeadSource input);
-    Task<bool> Delete(int id, int tenantId, long? userId);
-    Task<bool> SetStatus(int id, int tenantId, long? userId, bool active);
+    Task<PagedResultDto<LeadSource>> GetList(GetLeadSourceInput input);
+    Task<LeadSource?> GetById(int id);
+    Task<LeadSource> Create(CreateLeadSource input);
+    Task<LeadSource?> Update(int id, UpdateLeadSource input);
+    Task<bool> Delete(int id);
 }

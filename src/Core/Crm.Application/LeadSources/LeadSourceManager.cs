@@ -1,4 +1,7 @@
 // LeadSourceManager.cs
+using Crm.Application.Common.Dtos;
+using Crm.Application.Leads;
+using Crm.Application.Leads.Dtos;
 using Crm.Application.LeadSources.Dtos;
 using Crm.Domain.Entities;
 
@@ -7,69 +10,44 @@ namespace Crm.Application.LeadSources;
 public class DuplicateLeadSourceException(string name)
     : Exception($"Lead source '{name}' already exists.");
 
-public class LeadSourceManager(ILeadSourceRepository repository) : ILeadSourceManager
+public class LeadSourceManager : ILeadSourceManager
 {
-    public async Task<List<LeadSourceDto>> GetAll(int tenantId)
+    private readonly ILeadSourceRepository _leadSourceRepository;
+        // Temporary test values. Get these from login later.
+    private int tenantId = 1;
+    private long userId = 1;
+    public LeadSourceManager(ILeadSourceRepository leadSourceRepository)
     {
-        var items = await repository.GetAll(tenantId);
-        return items.Select(ToDto).ToList();
+        _leadSourceRepository = leadSourceRepository;
     }
-    public async Task<LeadSourceDto?> GetById(int id, int tenantId)
+    public async Task<PagedResultDto<LeadSource>> GetList(GetLeadSourceInput input)
     {
-        var item = await repository.GetById(id, tenantId);
-        return item == null ? null : ToDto(item);
+        return await _leadSourceRepository.GetList(input);
     }
-
-    public async Task<LeadSourceDto> Create(int tenantId, long? userId, CreateLeadSource input)
+    public async Task<LeadSource?> GetById(int id)
     {
-        var item = LeadSource.Create(tenantId, userId, input.Name);
-
-        if (await repository.ExistsByName(tenantId, item.Name))
-            throw new DuplicateLeadSourceException(item.Name);
-
-        await repository.Add(item);
-        return ToDto(item);
-    }
-    public async Task<LeadSourceDto?> Update(int id, int tenantId, long? userId, UpdateLeadSource input)
-    {
-        var item = await repository.GetById(id, tenantId);
-        if (item == null) return null;
-
-        item.Update(userId, input.Name);
-
-        if (await repository.ExistsByName(tenantId, item.Name, id))
-            throw new DuplicateLeadSourceException(item.Name);
-
-        await repository.SaveChanges();
-        return ToDto(item);
+        return await _leadSourceRepository.GetById(id);
     }
 
-    public async Task<bool> Delete(int id, int tenantId, long? userId)
+    public async Task<LeadSource> Create(CreateLeadSource input)
     {
-        var item = await repository.GetById(id, tenantId);
-        if (item == null) return false;
-
-        item.Delete(userId); // soft delete
-        await repository.SaveChanges();
-        return true;
+        var leadSource = LeadSource.Create(
+            tenantId, userId,
+            input.Name
+        );
+        return await _leadSourceRepository.Create(leadSource);
     }
-     public async Task<bool> SetStatus(int id, int tenantId, long? userId, bool active)
+    public async Task<LeadSource?> Update(int id, UpdateLeadSource input)
     {
-        var item = await repository.GetById(id, tenantId);
-        if (item == null) return false;
+        var leadSource = await _leadSourceRepository.GetById(id);
+        if (leadSource == null) return null;
 
-        if (active) item.Enable(userId);
-        else item.Disable(userId);
-
-        await repository.SaveChanges();
-        return true;
+        leadSource.Update(userId, input.Name);
+        return await _leadSourceRepository.Update(leadSource);
     }
-    
-    private static LeadSourceDto ToDto(LeadSource x) => new()
+
+    public async Task<bool> Delete(int id)
     {
-        Id = x.Id,
-        Name = x.Name,
-        Status = x.Status.ToString(),
-        CreatedAt = x.CreatedAt
-    };
+        return await _leadSourceRepository.Delete(id, userId);
+    }
 }

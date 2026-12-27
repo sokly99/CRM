@@ -19,56 +19,54 @@ public class LeadSourceController : ControllerBase
         _leadSourceManager = manager;
     }
     [HttpGet]
-    public async Task<IActionResult> List() =>
-        Ok(await _leadSourceManager.GetAll(TenantId));
+    public async Task<IActionResult> GetList([FromQuery] GetLeadSourceInput input) 
+    {
+        var result = await _leadSourceManager.GetList(input);
+        return Ok(result);
+    }
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var item = await _leadSourceManager.GetById(id, TenantId);
-        return item == null ? NotFound() : Ok(item);
+        var leadSource = await _leadSourceManager.GetById(id);
+        if (leadSource == null) return NotFound();
+
+        return Ok(leadSource);
     }
 
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateLeadSource dto)
+    public async Task<IActionResult> Create([FromBody] CreateLeadSource input)
     {
-        // Temporary tenant and user for local testing
-        int tenantId = 1;
-        long? userId = null;
-
-        try
-        {
-            var leadSource = await _leadSourceManager.Create(tenantId, userId, dto);
-            return Ok(leadSource);
-        }
-        catch (DuplicateLeadSourceException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        var leadSource = await _leadSourceManager.Create(input);
+        return Ok(leadSource);
     }
      [HttpPut("{id:int}")]
-    public async Task<IActionResult> Update(int id, [FromBody] UpdateLeadSource dto)
+    public async Task<IActionResult> Update(int id, UpdateLeadSource input)
     {
-        try
+        var leadSource = await _leadSourceManager.Update(id, input);
+        if (leadSource == null)
         {
-            var item = await _leadSourceManager.Update(id, TenantId, UserId, dto);
-            return item == null ? NotFound() : Ok(item);
+            return NotFound();
         }
-        catch (DuplicateLeadSourceException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        return Ok(leadSource);
     }
-        [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Delete(int id) =>
-        await _leadSourceManager.Delete(id, TenantId, UserId) ? NoContent() : NotFound();
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var deleted = await _leadSourceManager.Delete(id);
+        if (!deleted)
+        {
+            return NotFound();
+        }
+        return NoContent();
+    }
 
-    [HttpPatch("{id:int}/enable")]
-    public async Task<IActionResult> Enable(int id) =>
-        await _leadSourceManager.SetStatus(id, TenantId, UserId, true) ? NoContent() : NotFound();
+    // [HttpPatch("{id:int}/enable")]
+    // public async Task<IActionResult> Enable(int id) =>
+    //     await _leadSourceManager.SetStatus(id, TenantId, UserId, true) ? NoContent() : NotFound();
 
-    [HttpPatch("{id:int}/disable")]
-    public async Task<IActionResult> Disable(int id) =>
-        await _leadSourceManager.SetStatus(id, TenantId, UserId, false) ? NoContent() : NotFound();
+    // [HttpPatch("{id:int}/disable")]
+    // public async Task<IActionResult> Disable(int id) =>
+    //     await _leadSourceManager.SetStatus(id, TenantId, UserId, false) ? NoContent() : NotFound();
 }

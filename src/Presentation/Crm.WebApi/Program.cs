@@ -18,7 +18,7 @@ builder.Services.AddSwaggerGen(o =>
 });
 
 builder.Services.AddCors(o => o.AddPolicy("Angular", p =>
-    p.WithOrigins("http://localhost:55554")
+    p.WithOrigins("http://localhost:4200")
      .AllowAnyHeader()
      .AllowAnyMethod()));
 

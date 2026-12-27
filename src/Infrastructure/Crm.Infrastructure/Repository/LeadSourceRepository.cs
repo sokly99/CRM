@@ -1,31 +1,80 @@
+using Crm.Application.Common.Dtos;
 using Crm.Application.LeadSources;
+using Crm.Application.LeadSources.Dtos;
 using Crm.Domain.Entities;
 using Crm.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace Crm.Infrastructure.Repository;
 
-public class LeadSourceRepository(AppDbContext db) : ILeadSourceRepository
+public class LeadSourceRepository : ILeadSourceRepository
 {
-    public Task<List<LeadSource>> GetAll(int tenantId) => 
-        db.LeadSource
-        .AsNoTracking()
-        .Where(x => x.IdFromTenant == tenantId || x.IdFromTenant == 0)
-        .OrderBy(x => x.Name)
-        .ToListAsync();
-
-    public Task<LeadSource?> GetById(int id, int tenantId) =>
-        db.LeadSource.FirstOrDefaultAsync(x => x.Id == id && x.IdFromTenant == tenantId);
-    public Task<bool> ExistsByName(int tenantId, string name, int? excludeId = null) =>
-        db.LeadSource.AnyAsync(x =>
-            (x.IdFromTenant == tenantId || x.IdFromTenant == 0) &&
-            x.Id != (excludeId ?? 0) &&
-            x.Name.ToLower() == name.ToLower());
-
-    public async Task Add(LeadSource leadSource, CancellationToken ct = default)
+    private readonly AppDbContext _dbContext;
+    // Temporary test company. Get this from login later.
+    private const int TenantId = 1;
+    public LeadSourceRepository(AppDbContext dbContext)
     {
-        db.LeadSource.Add(leadSource);
-        await db.SaveChangesAsync(ct);
+        _dbContext = dbContext;
+    } 
+    public async Task<PagedResultDto<LeadSource>> GetList(GetLeadSourceInput input) {
+        var query = _dbContext.Set<LeadSource>()
+            .AsNoTracking()
+            .Where(x => x.IdFromTenant == TenantId);
+
+        // Search by name
+        if (!string.IsNullOrWhiteSpace(input.Keyword))
+        {
+            var keyword = $"%{input.Keyword.Trim()}%";
+
+            query = query.Where(x =>
+                EF.Functions.ILike(x.Name, keyword));
+        }
+        // Filter by status
+        if (input.Status.HasValue)
+        {
+            query = query.Where(x => x.Status == input.Status.Value);
+        }
+
+        // Get total count before pagination
+        var totalCount = await query.CountAsync();
+
+        // Pagination
+        var items = await query
+            .OrderBy(x => x.Name)
+            .Skip(input.SkipCount)
+            .Take(input.MaxResultCount)
+            .ToListAsync();
+
+        return new PagedResultDto<LeadSource>
+        {
+            Items = items,
+            TotalCount = totalCount
+        };
     }
-    public Task SaveChanges() => db.SaveChangesAsync();
+
+    public async Task<LeadSource?> GetById(int id) 
+    {
+        return await _dbContext.LeadSource
+        .FirstOrDefaultAsync(x => x.Id == id);
+    }
+
+    public async Task<LeadSource> Create(LeadSource entity)
+    {
+        _dbContext.LeadSource.Add(entity);
+        await _dbContext.SaveChangesAsync();
+        return entity;
+    }
+    public async Task<LeadSource> Update(LeadSource entity)
+    {
+        await _dbContext.SaveChangesAsync();
+        return entity;
+    } 
+    public async Task<bool> Delete(int id, long? userId)
+    {
+        var leadSource = await GetById(id);
+        if (leadSource == null) return false;
+        leadSource.Delete(userId);
+        await _dbContext.SaveChangesAsync();
+        return true;
+    }
 }

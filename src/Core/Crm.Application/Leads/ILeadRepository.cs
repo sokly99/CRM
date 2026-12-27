@@ -6,7 +6,6 @@ namespace Crm.Application.Leads
 {
     public interface ILeadRepository
     {
-
         Task<Lead> Create(Lead entity);
         Task<Lead?> GetById(int id);
         Task<PagedResultDto<Lead>> GetList(GetLeadListInput input);

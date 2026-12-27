@@ -1,14 +1,15 @@
 // ILeadSourceRepository.cs
+using Crm.Application.Common.Dtos;
+using Crm.Application.LeadSources.Dtos;
 using Crm.Domain.Entities;
 
 namespace Crm.Application.LeadSources;
 
 public interface ILeadSourceRepository
 {
-    Task<List<LeadSource>> GetAll(int tenantId);
-    Task<LeadSource?> GetById(int id, int tenantId);
-    // Task<bool> ExistsByNameAsync(int tenantId, string name, CancellationToken ct = default);
-    Task<bool> ExistsByName(int tenantId, string name, int? excludeId = null);
-    Task Add(LeadSource leadSource, CancellationToken ct = default);
-    Task SaveChanges();
+    Task<PagedResultDto<LeadSource>> GetList(GetLeadSourceInput input);
+    Task<LeadSource?> GetById(int id);
+    Task<LeadSource> Create(LeadSource entity);
+    Task<LeadSource> Update(LeadSource entity);
+    Task<bool> Delete(int id, long? userId);
 }

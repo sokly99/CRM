@@ -1,6 +1,5 @@
 ﻿using Crm.Application.Common.Dtos;
 using Crm.Application.Common.Extensions;
-using Crm.Application.DTOs.lead;
 using Crm.Application.Leads;
 using Crm.Application.Leads.Dtos;
 using Crm.Domain.Entities;

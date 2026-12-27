@@ -9,7 +9,7 @@ public class AppDbContext : DbContext
 
    // public DbSet<Company> Companies => Set<Company>();
     public DbSet<Lead> Lead => Set<Lead>();
-    public DbSet<Industry> Industries => Set<Industry>();
+    public DbSet<Industry> Industry => Set<Industry>();
     public DbSet<LeadSource> LeadSource => Set<LeadSource>();
    
 
