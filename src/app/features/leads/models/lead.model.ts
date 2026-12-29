@@ -1,6 +1,8 @@
 export type LeadType = 'Prospect' | 'Customer';
-export type LeadStatus = 'Pending' | 'Qualified' | 'Won' | 'Churned';
 
+
+export type LeadStatus =
+  'Pending' | 'Qualified' | 'PotentialWin' | 'Won' | 'Lost' | 'Churned';
 // Row shown in the list table
 export interface Lead {
   id: number;
@@ -20,6 +22,7 @@ export interface Lead {
   email?: string | null;
   address?: string | null;
   note?: string | null;
+  statusDate?: string | null;
 }
 
 // What the form edits and sends to the API
@@ -52,6 +55,7 @@ export interface ApiLead {
   leadSource: { id: number; name: string } | null;
   creatorUserFullName: string | null;
   createdAt: string;
+  statusDate?: string | null;
 }
 
 export interface PagedResult<T> {

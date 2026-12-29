@@ -15,8 +15,8 @@ export const routes: Routes = [
           import('./features/dashboard/pages/dashboard/dashboard').then(m => m.Dashboard),
       },
       {
-        path: 'deals',
-        title: 'Deals',
+        path: 'Tasks',
+        title: 'Tasks',
         loadChildren: () =>
             import('./features/deals/deals.route').then(m => m.DEAL_ROUTES),
       },

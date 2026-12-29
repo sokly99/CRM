@@ -1,15 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, finalize, timeout } from 'rxjs';
 import { ApiLead, Lead, PagedResult } from '../models/lead.model';
 import { LeadDetailModel } from '../models/lead-detail.model';
-
+import { environment } from '../../../../environments/environment';
+import { Observable, finalize, tap, timeout } from 'rxjs';
 const TIMEOUT_MS = 15000; // wait 15 seconds, then show an error
 
 @Injectable({ providedIn: 'root' })
 export class LeadService {
   private http = inject(HttpClient);
-  private url = 'http://localhost:5080/api/Lead';
+ private url = `${environment.apiUrl}/Lead`;
 
   // Data for the page
   readonly leads = signal<Lead[]>([]);
@@ -56,23 +56,33 @@ export class LeadService {
   }
 
   // POST /api/Lead/delete/{id}  (check this URL and method in Swagger)
-  delete(id: number): void {
-    this.http
-      .post(`${this.url}/delete/${id}`, null)
-      .pipe(timeout(TIMEOUT_MS))
-      .subscribe({
-        next: () => this.leads.update(list => list.filter(l => l.id !== id)),
-        error: err => {
-          console.error('delete failed:', err);
-          alert('Failed to delete lead.');
-        },
-      });
-  }
+ delete(id: number): Observable<unknown> {
+  return this.http
+    .post(`${this.url}/delete/${id}`, null)
+    .pipe(
+      timeout(TIMEOUT_MS),
+      tap(() => this.leads.update(list => list.filter(l => l.id !== id))),
+    );
+}
 
   update(id: number, dto: object): Observable<unknown> {
   return this.http
     .post(`${this.url}/update/${id}`, dto)
     .pipe(timeout(TIMEOUT_MS));
+}
+
+
+changeStatus(r: { id: number; type: string; status: string; date: string }): Observable<unknown> {
+  return this.http
+    .post(`${this.url}/change-status/${r.id}`, {
+      type: r.type,
+      status: r.status,
+      date: r.date,
+    })
+    .pipe(
+      timeout(TIMEOUT_MS),
+      tap(() => this.load()), // reload the table
+    );
 }
 
   // Change API data into a table row
@@ -82,6 +92,7 @@ export class LeadService {
       name: item.name,
       type: item.type,
       status: item.status,
+       statusDate: item.statusDate,
       collectionDate: item.createdAt,
       industry: item.industry?.name ?? '',
       phone: item.phone ?? '',
@@ -92,6 +103,7 @@ export class LeadService {
       activities: 0,
       contacts: 0,
       tasks: 0,
+     
     };
   }
 }

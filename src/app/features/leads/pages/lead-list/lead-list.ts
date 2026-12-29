@@ -2,7 +2,12 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Plus, ChevronDown, LucideAngularModule, Settings, Eye, SquarePen, Trash2 } from 'lucide-angular';
+import {
+  ChevronDown, CirclePlus, Eye, LucideAngularModule, Plus,
+  RefreshCw, Settings, SquarePen, Trash2, User,
+} from 'lucide-angular';
+import { ChangeStatusModal, ChangeStatusResult } from '../../components/change-status-modal/change-status-modal';
+import { DeleteLeadModal } from '../../components/delete-lead-modal/delete-lead-modal';
 import { LeadSummary, SummaryFilter } from '../../components/lead-summary/lead-summary';
 import { LeadService } from '../../data-access/lead.service';
 import { Lead, LeadStatus, LeadType } from '../../models/lead.model';
@@ -17,17 +22,16 @@ const STATUS_BADGE: Record<LeadType | LeadStatus, string> = {
   Qualified: 'bg-amber-500 text-white',
   Won: 'bg-teal-500 text-white',
   Churned: 'bg-red-500 text-white',
+  PotentialWin: 'bg-purple-500 text-white',
+  Lost: 'bg-slate-500 text-white',
 };
 
 @Component({
   selector: 'app-lead-list',
-  imports: [DatePipe, FormsModule, LeadSummary, LucideAngularModule],
+  imports: [ChangeStatusModal, DeleteLeadModal, DatePipe, FormsModule, LeadSummary, LucideAngularModule],
   templateUrl: './lead-list.html',
 })
 export class LeadList {
-remove(_t112: Lead) {
-throw new Error('Method not implemented.');
-}
   // Icons used in the HTML
   readonly Plus = Plus;
   readonly ChevronDown = ChevronDown;
@@ -35,6 +39,9 @@ throw new Error('Method not implemented.');
   readonly Eye = Eye;
   readonly SquarePen = SquarePen;
   readonly Trash2 = Trash2;
+  readonly RefreshCw = RefreshCw;
+  readonly User = User;
+  readonly CirclePlus = CirclePlus;
 
   private router = inject(Router);
   private readonly leadService = inject(LeadService);
@@ -42,17 +49,17 @@ throw new Error('Method not implemented.');
   readonly leads = this.leadService.leads;
   readonly statusBadge = STATUS_BADGE;
 
-  readonly loading = this.leadService.loading;   // NEW
-  readonly error = this.leadService.error;   
+  readonly loading = this.leadService.loading;
+  readonly error = this.leadService.error;
 
-  // ===== Step 3: call the API when the page opens =====
+  // Call the API when the page opens
   constructor() {
     this.leadService.load();
   }
 
-  reload(): void {                             
-  this.leadService.load();
-}
+  reload(): void {
+    this.leadService.load();
+  }
 
   // ===================== Filters =====================
   readonly showSummary = signal(true);
@@ -129,6 +136,15 @@ throw new Error('Method not implemented.');
   // ===================== Menus & navigation =====================
   readonly showLeadMenu = signal(false);
   activeMenuId: number | null = null;
+  menuTop = 0;
+  menuLeft = 0;
+
+  // Position the action menu next to the clicked button
+  placeMenu(event: MouseEvent): void {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.menuTop = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - 370));
+    this.menuLeft = rect.right - 192; // 192px = w-48
+  }
 
   toggleActionMenu(id: number): void {
     this.activeMenuId = this.activeMenuId === id ? null : id;
@@ -154,16 +170,73 @@ throw new Error('Method not implemented.');
     });
   }
 
+  // ===================== Row actions =====================
+  // The delete modal is open while this holds a lead
+  readonly deleteTarget = signal<Lead | null>(null);
+  readonly deleting = signal(false);
 
+  remove(lead: Lead): void {
+    this.activeMenuId = null;
+    this.deleteTarget.set(lead);
+  }
 
+  confirmDelete(): void {
+    const lead = this.deleteTarget();
+    if (!lead) return;
 
+    this.deleting.set(true);
+    this.leadService.delete(lead.id).subscribe({
+      next: () => this.deleteTarget.set(null),
+      error: err => {
+        console.error('delete failed:', err);
+        this.deleting.set(false);
+        alert('Failed to delete lead.');
+      },
+      complete: () => this.deleting.set(false),
+    });
+  }
 
+  // The modal is open while this holds a lead
+  readonly statusLead = signal<Lead | null>(null);
 
+  changeStatus(lead: Lead): void {
+    this.activeMenuId = null;
+    this.statusLead.set(lead);
+  }
 
+  onStatusSaved(result: ChangeStatusResult): void {
+    this.leadService.changeStatus(result).subscribe({
+      next: () => this.statusLead.set(null),
+      error: err => {
+        console.error('change status failed:', err);
+        alert('Failed to change status.');
+      },
+    });
+  }
 
+  // TODO: connect to the API
+  assignLead(lead: Lead): void {
+    this.activeMenuId = null;
+    console.log('assign lead', lead.id);
+  }
 
+  // TODO: connect to the API
+  addActivity(lead: Lead): void {
+    this.activeMenuId = null;
+    console.log('add activity', lead.id);
+  }
 
+  // TODO: connect to the API
+  addContact(lead: Lead): void {
+    this.activeMenuId = null;
+    console.log('add contact', lead.id);
+  }
 
+  // TODO: connect to the API
+  addTask(lead: Lead): void {
+    this.activeMenuId = null;
+    console.log('add task', lead.id);
+  }
 
   // ===================== Export =====================
   exportCsv(): void {

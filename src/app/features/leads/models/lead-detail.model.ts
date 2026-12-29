@@ -24,4 +24,5 @@ export interface LeadDetailModel {
   idFromLastModifiedUser: number | null;
   updatedAt: string | null;
   isDeleted: boolean;
+  statusDate?: string | null;
 }

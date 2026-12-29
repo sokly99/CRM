@@ -1,7 +1,8 @@
 <!-- Tabs Navigation -->
 <div class="flex gap-6 border-b">
   <button
-    (click)="activeTab.set('industries')"
+    type="button"
+    (click)="activeTab.set('industries'); showActionMenu.set(false)"
     class="border-b-2 px-1 pb-3 text-sm font-medium"
     [class.border-indigo-600]="activeTab() === 'industries'"
     [class.text-indigo-600]="activeTab() === 'industries'"
@@ -10,7 +11,8 @@
   </button>
 
   <button
-    (click)="activeTab.set('sources')"
+    type="button"
+    (click)="activeTab.set('sources'); showActionMenu.set(false)"
     class="border-b-2 px-1 pb-3 text-sm font-medium"
     [class.border-indigo-600]="activeTab() === 'sources'"
     [class.text-indigo-600]="activeTab() === 'sources'"
@@ -19,7 +21,8 @@
   </button>
 
   <button
-    (click)="activeTab.set('statuses')"
+    type="button"
+    (click)="activeTab.set('statuses'); showActionMenu.set(false)"
     class="border-b-2 px-1 pb-3 text-sm font-medium"
     [class.border-indigo-600]="activeTab() === 'statuses'"
     [class.text-indigo-600]="activeTab() === 'statuses'"
@@ -28,51 +31,48 @@
   </button>
 </div>
 
-<!-- Dynamic Tab Header -->
-<div class="mt-6 flex items-center justify-between">
-
-  <h2 class="text-lg font-semibold text-gray-900">
-    {{ pageTitle() }}
-  </h2>
-
-  <div class="relative inline-block">
-    <button
-      type="button"
-      (click)="toggleActionMenu()"
-      class="flex items-center rounded-sm bg-indigo-600 px-2 py-1 text-white">
-
-      <span>{{ actionLabel() }}</span>
-
-      <span class="ml-2 flex h-4 w-4 shrink-0 items-center justify-center">
-        <lucide-icon
-          [img]="ChevronDown"
-          class="h-4 w-4 transition-transform duration-200"
-          [class.rotate-180]="showActionMenu()"
-        />
-      </span>
+<!-- Action Button (right side) -->
+<div class="mt-6 flex items-center justify-end">
+  <div class="relative">
+    <button type="button" (click)="toggleActionMenu()"
+            class="flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 text-[13px] font-semibold text-white transition hover:bg-blue-700"
+            aria-haspopup="menu" [attr.aria-expanded]="showActionMenu()">
+      {{ actionLabel() }}
+      <lucide-icon [img]="ChevronDown" class="size-4 transition-transform duration-200"
+                   [class.rotate-180]="showActionMenu()"></lucide-icon>
     </button>
 
     @if (showActionMenu()) {
-      <div class="absolute right-0 top-full z-30 min-w-full bg-slate-200">
-        <button
-          type="button"
-          (click)="openCreate()"
-          class="w-full whitespace-nowrap justify-center text-left text-sm border-gray-400">
-          {{ actionLabel() }}
+      <!-- click outside to close -->
+      <button type="button" class="fixed inset-0 z-20 cursor-default"
+              aria-label="Close menu" tabindex="-1"
+              (click)="showActionMenu.set(false)"></button>
+
+      <div role="menu"
+           class="absolute right-0 top-full z-30 mt-1.5 w-48 origin-top-right rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl ring-1 ring-black/5">
+        <button type="button" role="menuitem" (click)="openCreate()"
+                class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
+          <lucide-icon [img]="Plus" class="size-4 text-slate-400 hover:bg-blue-50"></lucide-icon>
+          Create  {{ actionLabel() }}
         </button>
+
+        <a role="menuitem" routerLink="/leads"
+           class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
+          <span aria-hidden="true" class="text-slate-400">&larr;</span>
+          Lead
+        </a>
       </div>
     }
   </div>
 </div>
-
 <!-- Tab Content -->
 <div class="mt-5">
-  @if (activeTab() === 'sources') {
-    <app-lead-sources />
-  }
-
   @if (activeTab() === 'industries') {
     <app-lead-industries />
+  }
+
+  @if (activeTab() === 'sources') {
+    <app-lead-sources />
   }
 
   @if (activeTab() === 'statuses') {

@@ -12,7 +12,7 @@
 
   <nav class="flex gap-1 overflow-x-auto rounded-xl bg-white p-1">
     @for (tab of tabs; track tab.id) {
-      <button type="button" (click)="activeTab.set(tab.id)"
+      <button type="button" (click)="activeTab.set(tab.id); showActionMenu.set(false)"
               class="whitespace-nowrap rounded-lg px-4 py-2 text-sm"
               [class]="activeTab() === tab.id
                 ? 'bg-blue-100 font-medium text-neutral-900'
@@ -27,10 +27,30 @@
       <h2 class="text-lg font-semibold text-neutral-900">{{ current().label }}</h2>
 
       @if (current().action) {
-        <button type="button" (click)="runAction()"
-                class="rounded-lg bg-neutral-800 px-4 py-2 text-sm font-medium text-white">
-          {{ current().action }}
-        </button>
+        <div class="relative">
+          <button type="button" (click)="showActionMenu.set(!showActionMenu())"
+                  class="flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 text-[13px] font-semibold text-white transition hover:bg-blue-700"
+                  aria-haspopup="menu" [attr.aria-expanded]="showActionMenu()">
+            {{ current().buttonLabel }}
+            <lucide-icon [img]="ChevronDown" class="size-4 transition-transform duration-200"
+                         [class.rotate-180]="showActionMenu()"></lucide-icon>
+          </button>
+
+          @if (showActionMenu()) {
+            <button type="button" class="fixed inset-0 z-20 cursor-default"
+                    aria-label="Close menu" tabindex="-1"
+                    (click)="showActionMenu.set(false)"></button>
+
+            <div role="menu"
+                 class="absolute right-0 top-full z-30 mt-1.5 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl ring-1 ring-black/5">
+              <button type="button" role="menuitem" (click)="runAction()"
+                      class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
+                <lucide-icon [img]="Plus" class="size-4 text-slate-400"></lucide-icon>
+                {{ current().action }}
+              </button>
+            </div>
+          }
+        </div>
       }
     </div>
 
@@ -47,48 +67,55 @@
           @if (lead(); as item) {
             <h3 class="mb-3 text-sm font-semibold uppercase text-blue-600">Lead Info</h3>
 
-<dl class="grid grid-cols-[minmax(8rem,16rem)_1fr] gap-x-6 gap-y-3 pl-4 text-sm">
-  <dt class="text-neutral-500">Name</dt>
-  <dd class="text-neutral-900">{{ item.name }}</dd>
+            <dl class="grid grid-cols-[minmax(8rem,16rem)_1fr] gap-x-6 gap-y-3 pl-4 text-sm">
+              <dt class="text-neutral-500">Name</dt>
+              <dd class="text-neutral-900">{{ item.name }}</dd>
 
-  <dt class="text-neutral-500">Type</dt>
-  <dd class="text-neutral-900">{{ item.type }}</dd>
+              <dt class="text-neutral-500">Type</dt>
+              <dd class="text-neutral-900">{{ item.type }}</dd>
 
-  <dt class="text-neutral-500">Status</dt>
-  <dd>
-    <span class="rounded bg-blue-500 px-2 py-0.5 text-xs font-medium text-white">
-      {{ item.status }}
-    </span>
-  </dd>
+              <dt class="text-neutral-500">Status</dt>
+              <dd>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-blue-500 px-2 py-0.5 text-xs font-medium text-white">
+                    {{ item.status }}
+                  </span>
+                  @if (item.statusDate) {
+                    <span class="rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-xs font-medium text-neutral-700">
+                      {{ item.statusDate | date: 'dd/MM/yyyy' }}
+                    </span>
+                  }
+                </div>
+              </dd>
 
-  <dt class="text-neutral-500">Phone</dt>
-  <dd class="text-neutral-900">{{ item.phone || '—' }}</dd>
+              <dt class="text-neutral-500">Phone</dt>
+              <dd class="text-neutral-900">{{ item.phone || '—' }}</dd>
 
-  <dt class="text-neutral-500">Email</dt>
-  <dd class="break-all text-neutral-900">{{ item.email || '—' }}</dd>
+              <dt class="text-neutral-500">Email</dt>
+              <dd class="break-all text-neutral-900">{{ item.email || '—' }}</dd>
 
-  <dt class="text-neutral-500">Address</dt>
-  <dd class="text-neutral-900">{{ item.address || '—' }}</dd>
+              <dt class="text-neutral-500">Address</dt>
+              <dd class="text-neutral-900">{{ item.address || '—' }}</dd>
 
-  <dt class="text-neutral-500">Industry</dt>
-  <dd class="text-neutral-900">{{ item.industry?.name ?? '—' }}</dd>
+              <dt class="text-neutral-500">Industry</dt>
+              <dd class="text-neutral-900">{{ item.industry?.name ?? '—' }}</dd>
 
-  <dt class="text-neutral-500">Lead Source</dt>
-  <dd class="text-neutral-900">{{ item.leadSource?.name ?? '—' }}</dd>
+              <dt class="text-neutral-500">Lead Source</dt>
+              <dd class="text-neutral-900">{{ item.leadSource?.name ?? '—' }}</dd>
 
-  <dt class="text-neutral-500">Note</dt>
-  <dd class="text-neutral-900">{{ item.note || '—' }}</dd>
+              <dt class="text-neutral-500">Note</dt>
+              <dd class="text-neutral-900">{{ item.note || '—' }}</dd>
 
-  <dt class="text-neutral-500">Created By</dt>
-  <dd class="text-neutral-900">{{ item.creatorUserFullName || '—' }}</dd>
+              <dt class="text-neutral-500">Created By</dt>
+              <dd class="text-neutral-900">{{ item.creatorUserFullName || '—' }}</dd>
 
-  <dt class="text-neutral-500">Created At</dt>
-  <dd class="text-neutral-900">{{ item.createdAt | date: 'dd/MM/yyyy' }}</dd>
-</dl>
+              <dt class="text-neutral-500">Created At</dt>
+              <dd class="text-neutral-900">{{ item.createdAt | date: 'dd/MM/yyyy' }}</dd>
+            </dl>
           }
         }
       }
-      @case ('contact') { <p class="text-sm text-neutral-500">Display contact information here.</p> }
+      @case ('contact') { <app-contact-list /> }
       @case ('activity') { <p class="text-sm text-neutral-500">Display lead activities here.</p> }
       @case ('task') { <p class="text-sm text-neutral-500">Display lead tasks here.</p> }
     }

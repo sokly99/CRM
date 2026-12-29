@@ -1,0 +1,57 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+  <div class="max-h-full w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl"
+       role="dialog" aria-modal="true" aria-labelledby="change-status-title">
+    <h2 id="change-status-title"
+        class="mx-4 border-b border-slate-200 py-4 text-sm font-bold uppercase text-blue-600">
+      Change status
+    </h2>
+
+    <form (ngSubmit)="done()">
+      <div class="grid items-center gap-x-6 gap-y-3 px-6 py-6 sm:grid-cols-[9rem_1fr]">
+        <label for="cs-name" class="text-sm text-slate-700 sm:text-right">Lead Name</label>
+        <input id="cs-name" type="text" [value]="lead().name" readonly
+               class="h-10 w-full rounded-md border border-slate-300 bg-slate-100 px-3 text-sm text-slate-600 outline-none" />
+
+        <label for="cs-type" class="text-sm text-slate-700 sm:text-right">
+          Lead Status <span class="text-red-500">*</span>
+        </label>
+        <select id="cs-type" name="type" required
+                [ngModel]="type()" (ngModelChange)="setType($event)"
+                class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          @for (t of types; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+
+        <label for="cs-status" class="text-sm text-slate-700 sm:text-right">
+          Status <span class="text-red-500">*</span>
+        </label>
+        <select id="cs-status" name="status" required
+                [ngModel]="status()" (ngModelChange)="status.set($event)"
+                class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+          @for (s of statuses(); track s) {
+            <option [value]="s">{{ s === 'PotentialWin' ? 'Potential Win' : s }}</option>
+          }
+        </select>
+
+        <label for="cs-date" class="text-sm text-slate-700 sm:text-right">
+          {{ status() === 'PotentialWin' ? 'Potential Win' : status() }} date <span class="text-red-500">*</span>
+        </label>
+        <input id="cs-date" name="date" type="date" required
+               [ngModel]="date()" (ngModelChange)="date.set($event)"
+               class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+      </div>
+
+      <div class="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
+        <button type="submit" [disabled]="!date()"
+                class="h-10 cursor-pointer rounded-md bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">
+          Done
+        </button>
+        <button type="button" (click)="closed.emit()"
+                class="h-10 cursor-pointer rounded-md border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Discard
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

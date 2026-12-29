@@ -1,0 +1,24 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+  <div class="w-full max-w-sm rounded-xl bg-white p-6 text-center shadow-2xl"
+       role="alertdialog" aria-modal="true" aria-labelledby="delete-lead-title">
+    <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+      <lucide-icon [img]="Trash2" class="size-6"></lucide-icon>
+    </div>
+
+    <h2 id="delete-lead-title" class="mt-4 text-base font-bold text-slate-900">
+      Are You Sure to Delete This Lead?
+    </h2>
+    <p class="mt-1 text-sm text-slate-500">{{ leadName() }}</p>
+
+    <div class="mt-6 flex justify-center gap-3">
+      <button type="button" (click)="confirmed.emit()" [disabled]="deleting()"
+              class="h-10 cursor-pointer rounded-md bg-red-600 px-5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50">
+        {{ deleting() ? 'Deleting...' : 'Delete' }}
+      </button>
+      <button type="button" (click)="cancel()" [disabled]="deleting()"
+              class="h-10 cursor-pointer rounded-md border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>

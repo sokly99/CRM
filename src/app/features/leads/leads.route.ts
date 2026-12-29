@@ -15,6 +15,7 @@ loadComponent: () => import('./pages/create-lead-page/create-update-lead-page').
     path: 'settings',
     loadComponent: () => import('./pages/lead-settings/lead-settings').then(m => m.LeadSettings),
   },
+
   {
     path: ':id',
     component: LeadDetail,

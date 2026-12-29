@@ -115,6 +115,8 @@
           <option value="Qualified">Qualified</option>
           <option value="Won">Won</option>
           <option value="Churned">Churned</option>
+          <option value="PotentialWin">Potential Win</option>
+          <option value="Lost">Lost</option>
         </select>
         <lucide-icon [img]="ChevronDown" class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-500"></lucide-icon>
       </div>
@@ -197,18 +199,25 @@
                 <td class="px-3 py-2 text-center font-semibold tabular-nums" [class]="lead.contacts ? 'text-slate-900' : 'text-slate-300'">{{ lead.contacts }}</td>
                 <td class="px-3 py-2 text-center font-semibold tabular-nums" [class]="lead.tasks ? 'text-slate-900' : 'text-slate-300'">{{ lead.tasks }}</td>
 
-                <!-- Status -->
-                <td class="px-3 py-2">
-                  <span class="inline-block whitespace-nowrap rounded-[3px] px-2 py-0.5 text-[11px] font-semibold leading-4"
-                        [class]="statusBadge[lead.status]">
-                    {{ lead.status }}
-                  </span>
-                </td>
+               <!-- Status -->
+<td class="px-3 py-2">
+  <div class="flex items-center gap-2 whitespace-nowrap">
+    <span class="rounded-[3px] px-2 py-0.5 text-[11px] font-semibold leading-4"
+          [class]="statusBadge[lead.status]">
+      {{ lead.status }}
+    </span>
+    @if (lead.statusDate) {
+      <span class="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-700">
+        {{ lead.statusDate | date: 'dd/MM/yyyy' }}
+      </span>
+    }
+  </div>
+</td>
 
                 <!-- Actions -->
                 <td class="px-3 py-2 text-right" (dblclick)="$event.stopPropagation()">
                   <div class="relative inline-block text-left">
-                    <button type="button" (click)="toggleActionMenu(lead.id)"
+                    <button type="button" (click)="placeMenu($event); toggleActionMenu(lead.id)"
                             class="group inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-500"
                             [class.bg-slate-100]="activeMenuId === lead.id"
                             [class.text-slate-900]="activeMenuId === lead.id"
@@ -230,25 +239,56 @@
                               (click)="toggleActionMenu(lead.id)"></button>
 
                       <div role="menu"
-                           class="absolute right-0 top-full z-30 mt-1.5 w-44 origin-top-right rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl ring-1 ring-black/5">
+                           class="fixed z-30 max-h-[calc(100vh-16px)] w-48 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 text-left shadow-xl ring-1 ring-black/5"
+                           [style.top.px]="menuTop" [style.left.px]="menuLeft">
                         <button type="button" role="menuitem" (click)="viewLead(lead)"
                                 class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
                           <lucide-icon [img]="Eye" class="size-4 text-slate-400"></lucide-icon>
-                          View lead
+                          View this lead
                         </button>
 
                         <button type="button" role="menuitem" (click)="editLead(lead)"
                                 class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
                           <lucide-icon [img]="SquarePen" class="size-4 text-slate-400"></lucide-icon>
-                          Edit lead
+                          Edit this lead
                         </button>
 
-                        <div class="my-1.5 border-t border-slate-100"></div>
+                        <button type="button" role="menuitem" (click)="changeStatus(lead)"
+                                class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
+                          <lucide-icon [img]="RefreshCw" class="size-4 text-slate-400"></lucide-icon>
+                          Change status
+                        </button>
+
+                        <button type="button" role="menuitem" (click)="assignLead(lead)"
+                                class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
+                          <lucide-icon [img]="User" class="size-4 text-slate-400"></lucide-icon>
+                          Assign Lead
+                        </button>
 
                         <button type="button" role="menuitem" (click)="remove(lead)"
                                 class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-red-600 transition hover:bg-red-50">
                           <lucide-icon [img]="Trash2" class="size-4"></lucide-icon>
-                          Delete lead
+                          Delete this lead
+                        </button>
+
+                        <div class="my-1.5 border-t border-slate-100"></div>
+
+                        <button type="button" role="menuitem" (click)="addActivity(lead)"
+                                class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
+                          <lucide-icon [img]="CirclePlus" class="size-4 text-slate-400"></lucide-icon>
+                          Add activity
+                        </button>
+
+                        <button type="button" role="menuitem" (click)="addContact(lead)"
+                                class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
+                          <lucide-icon [img]="CirclePlus" class="size-4 text-slate-400"></lucide-icon>
+                          Add contact
+                        </button>
+
+                        <button type="button" role="menuitem" (click)="addTask(lead)"
+                                class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
+                          <lucide-icon [img]="CirclePlus" class="size-4 text-slate-400"></lucide-icon>
+                          Add Task
                         </button>
                       </div>
                     }
@@ -266,7 +306,7 @@
     </div>
 
     <!-- Pagination -->
-    @if (!loading()) {
+    @if (!loading() && (filtered().length >= 30 || totalPages() > 1)) {
       <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-2.5">
         <div class="flex items-center gap-4 text-slate-600">
           <span>
@@ -325,4 +365,16 @@
       </div>
     }
   </section>
+
+  @if (statusLead(); as lead) {
+    <app-change-status-modal [lead]="lead"
+                             (saved)="onStatusSaved($event)"
+                             (closed)="statusLead.set(null)" />
+  }
+
+  @if (deleteTarget(); as lead) {
+    <app-delete-lead-modal [leadName]="lead.name" [deleting]="deleting()"
+                           (confirmed)="confirmDelete()"
+                           (closed)="deleteTarget.set(null)" />
+  }
 </div>
