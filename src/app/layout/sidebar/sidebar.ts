@@ -5,13 +5,20 @@ import {
   LucideAngularModule, Send, Settings, Target, UserCog, Users, Menu,
   PanelLeftClose
 } from 'lucide-angular';
-import { AuthService, Role } from '../../core/auth/auth.service';
+import { AuthService, LoginResult, } from '../../core/auth/auth.service';
+
+type Role = LoginResult['role'];
 
 interface NavItem {
   path: string;
   label: string;
   icon: any;
-  roles?: Role[]; // missing = everyone
+  roles?: Role[];
+}
+
+interface NavGroup {
+  title: string;
+  items: NavItem[];
 }
 
 interface NavGroup {
@@ -38,33 +45,73 @@ export class Sidebar {
   private allGroups: NavGroup[] = [
     {
       title: 'Main',
-      items: [{ path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard }],
+      items: [
+        {
+          path: '/dashboard',
+          label: 'Dashboard',
+          icon: LayoutDashboard
+        }
+      ]
     },
     {
       title: 'Sales',
       items: [
-        { path: '/leads', label: 'Leads', icon: Target },
-        { path: '/customers', label: 'Customers', icon: Users },
-        { path: '/deals', label: 'Deals', icon: Handshake },
-       
-   
-       
-      ],
+        {
+          path: '/leads',
+          label: 'Leads',
+          icon: Target
+        },
+        {
+          path: '/customers',
+          label: 'Customers',
+          icon: Users
+        },
+        {
+          path: '/deals',
+          label: 'Deals',
+          icon: Handshake
+        }
+      ]
     },
     {
       title: 'Management',
       items: [
-        { path: '/reports', label: 'Reports', icon: ChartColumn, roles: ['SalesManager'] },
-        { path: '/team', label: 'Team', icon: UserCog, roles: ['SalesManager'] },
-        { path: '/settings', label: 'Settings', icon: Settings, roles: ['SalesManager'] },
-      ],
-    },
+        {
+          path: '/reports',
+          label: 'Reports',
+          icon: ChartColumn,
+          roles: ['Admin', 'SalesManager']
+        },
+        {
+          path: '/team',
+          label: 'Team',
+          icon: UserCog,
+          roles: ['Admin', 'SalesManager']
+        },
+        {
+          path: '/settings',
+          label: 'Settings',
+          icon: Settings,
+          roles: ['Admin']
+        }
+      ]
+    }
   ];
+  
+  readonly groups = computed(() => {
+    const role = this.auth.user()?.role;
 
-  // Filter items by role, then drop groups that end up empty
-  groups = computed(() =>
-    this.allGroups
-      .map(g => ({ ...g, items: g.items.filter(i => this.auth.hasRole(i.roles)) }))
-      .filter(g => g.items.length > 0),
-  );
+    if (!role) {
+      return [];
+    }
+
+    return this.allGroups
+      .map(group => ({
+        ...group,
+        items: group.items.filter(item =>
+          !item.roles || item.roles.includes(role)
+        )
+      }))
+      .filter(group => group.items.length > 0);
+  });
 }

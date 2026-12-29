@@ -19,7 +19,7 @@ const TABS = [
 type CustomerSettingsTab =  (typeof TABS)[number]['id'];
 @Component({
   selector: 'app-customer-settings',
-  imports: [CaseType, CaseNumberFormat, NgClass],
+  imports: [CaseType, CaseNumberFormat],
   templateUrl: './customer-settings.html',
   styleUrl: './customer-settings.css',
 })

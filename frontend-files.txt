@@ -1,0 +1,810 @@
+
+===== src/environments/environment.ts =====
+
+export const environment = {
+  apiUrl: 'http://localhost:5000/api',
+};
+
+===== src/app/app.config.ts =====
+
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { provideHttpClient } from '@angular/common/http';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    provideHttpClient(),
+  ]
+};
+
+
+===== src/app/app.routes.ts =====
+
+import { Routes } from '@angular/router';
+import { Shell } from './layout/shell/shell';
+import { roleGuard } from './core/guards/role.guard';
+
+export const routes: Routes = [
+  {
+    path: '',
+    component: Shell,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        title: 'Dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/pages/dashboard/dashboard').then(m => m.Dashboard),
+      },
+
+      {
+        path: 'customers',
+        title: 'Customers',
+        loadChildren: () =>
+          import('./features/customers/customers.route').then(m => m.CUSTOMER_ROUTES),
+      },
+      {
+        path: 'leads',
+        title: 'Leads',
+        loadChildren: () =>
+          import('./features/leads/leads.route').then(m => m.LEADS_ROUTES)
+      },
+      {
+        path: 'deals',
+        title: 'Deals',
+        loadChildren: () =>
+          import('./features/deals/deals.route').then(m => m.DEAL_ROUTES),
+      },
+
+
+      {
+        path: 'reports',
+        title: 'Reports',
+        loadComponent: () =>
+          import('./features/reports/pages/sales-report/sales-report').then(m => m.SalesReport)
+      },
+
+
+    ],
+  },
+];
+
+
+===== src/app/core/auth/auth.service.ts =====
+
+import { computed, Injectable, signal } from '@angular/core';
+
+export type Role = 'SalesManager' | 'SalesStaff';
+
+export interface User {
+  id: number;
+  name: string;
+  role: Role;
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AuthService {
+  // TEMPORARY fake user. Replaced by the real login later.
+  private _user = signal<User | null>({
+    id: 1, name: 'Demo Manager', role: 'SalesManager'
+  });
+  user = this._user.asReadonly();
+  role = computed(() => this._user()?.role ?? null);
+
+  hasRole(roles?: Role[]): boolean {
+    if (!roles || roles.length === 0) return true; // no restriction
+    const r = this.role();
+    return !!r && roles.includes(r);
+  }
+  // TEMPORARY: lets you test both roles. Delete after real login.
+  switchRole(role: Role) {
+    this._user.set({ id: 1, name: role === 'SalesManager' ? 'Demo Manager' : 'Demo Staff', role });
+  }
+}
+
+
+===== src/app/core/guards/auth.guard.ts =====
+
+
+===== src/app/core/guards/role.guard.ts =====
+
+import { CanActivateFn, Router } from "@angular/router";
+import { AuthService, Role } from "../auth/auth.service";
+import { inject } from "@angular/core";
+
+export const roleGuard = (roles: Role[]): CanActivateFn => () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.hasRole(roles) ? true : router.createUrlTree(['/dashboard']);
+};
+
+
+===== src/app/core/interceptors/auth.interceptor.ts =====
+
+
+===== src/app/core/models/role.model.ts =====
+
+
+===== src/app/core/models/user.model.ts =====
+
+
+===== src/app/features/leads/leads.route.ts =====
+
+import { Routes } from '@angular/router';
+import { LeadDetail } from './pages/lead-detail/lead-detail';
+
+
+export const LEADS_ROUTES: Routes = [
+  {
+    path: '',
+    loadComponent: () => import('./pages/lead-list/lead-list').then(m => m.LeadList),
+  },
+  {
+    path: 'create-lead-page',
+loadComponent: () => import('./pages/create-lead-page/create-update-lead-page').then(m => m.CreateLeadPage),
+  },
+  {
+    path: 'settings',
+    loadComponent: () => import('./pages/lead-settings/lead-settings').then(m => m.LeadSettings),
+  },
+
+  {
+    path: ':id',
+    component: LeadDetail,
+  },
+];
+
+
+===== src/app/features/leads/data-access/lead.service.ts =====
+
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { ApiLead, Lead, PagedResult } from '../models/lead.model';
+import { LeadDetailModel } from '../models/lead-detail.model';
+import { environment } from '../../../../environments/environment';
+import { Observable, finalize, tap, timeout } from 'rxjs';
+const TIMEOUT_MS = 15000; // wait 15 seconds, then show an error
+
+@Injectable({ providedIn: 'root' })
+export class LeadService {
+  private http = inject(HttpClient);
+ private url = `${environment.apiUrl}/Lead`;
+
+  // Data for the page
+  readonly leads = signal<Lead[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+
+  // Get the list of leads
+  load(): void {
+    this.loading.set(true);   // show spinner
+    this.error.set(null);     // clear old error
+
+    const body = { keyword: null, skipCount: 0, maxResultCount: 100 };
+
+    this.http
+      .post<PagedResult<ApiLead>>(`${this.url}/list`, body)
+      .pipe(
+        timeout(TIMEOUT_MS),
+        finalize(() => this.loading.set(false)), // hide spinner (success or error)
+      )
+      .subscribe({
+        next: result => {
+          const rows = result.items.map(item => this.toRow(item));
+          this.leads.set(rows);
+        },
+        error: err => {
+          console.error('list failed:', err);
+          this.error.set('Failed to load leads.');
+        },
+      });
+  }
+
+  // POST /api/Lead/get/{id}
+  getDetail(id: number): Observable<LeadDetailModel> {
+    return this.http
+      .post<LeadDetailModel>(`${this.url}/get/${id}`, null)
+      .pipe(timeout(TIMEOUT_MS));
+  }
+
+  // POST /api/Lead/create  (check this URL in Swagger)
+  create(dto: object): Observable<unknown> {
+    return this.http
+      .post(`${this.url}/create`, dto)
+      .pipe(timeout(TIMEOUT_MS));
+  }
+
+  // POST /api/Lead/delete/{id}  (check this URL and method in Swagger)
+ delete(id: number): Observable<unknown> {
+  return this.http
+    .post(`${this.url}/delete/${id}`, null)
+    .pipe(
+      timeout(TIMEOUT_MS),
+      tap(() => this.leads.update(list => list.filter(l => l.id !== id))),
+    );
+}
+
+  update(id: number, dto: object): Observable<unknown> {
+  return this.http
+    .post(`${this.url}/update/${id}`, dto)
+    .pipe(timeout(TIMEOUT_MS));
+}
+
+
+changeStatus(r: { id: number; type: string; status: string; date: string }): Observable<unknown> {
+  return this.http
+    .post(`${this.url}/change-status/${r.id}`, {
+      type: r.type,
+      status: r.status,
+      date: r.date,
+    })
+    .pipe(
+      timeout(TIMEOUT_MS),
+      tap(() => this.load()), // reload the table
+    );
+}
+
+  // Change API data into a table row
+  private toRow(item: ApiLead): Lead {
+    return {
+      id: item.id,
+      name: item.name,
+      type: item.type,
+      status: item.status,
+       statusDate: item.statusDate,
+      collectionDate: item.createdAt,
+      industry: item.industry?.name ?? '',
+      phone: item.phone ?? '',
+      source: item.leadSource?.name ?? '',
+      owner: '—',
+      recordedBy: item.creatorUserFullName ?? '',
+      recordedAt: item.createdAt,
+      activities: 0,
+      contacts: 0,
+      tasks: 0,
+     
+    };
+  }
+}
+
+===== src/app/features/leads/models/lead.model.ts =====
+
+export type LeadType = 'Prospect' | 'Customer';
+
+
+export type LeadStatus =
+  'Pending' | 'Qualified' | 'PotentialWin' | 'Won' | 'Lost' | 'Churned';
+// Row shown in the list table
+export interface Lead {
+  id: number;
+  name: string;
+  type: LeadType;
+  status: LeadStatus;
+  collectionDate: string;
+  industry: string;
+  phone: string;
+  source: string;
+  owner: string;
+  recordedBy: string;
+  recordedAt: string;
+  activities: number;
+  contacts: number;
+  tasks: number;
+  email?: string | null;
+  address?: string | null;
+  note?: string | null;
+  statusDate?: string | null;
+}
+
+// What the form edits and sends to the API
+export interface LeadPayload {
+  id?: number;
+  name: string;
+  industryId?: number | null;
+  leadSourceId?: number | null;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  note?: string | null;
+  assigneeId?: number | null;
+}
+
+// Shape returned by POST /api/Lead/list
+export interface ApiLead {
+  id: number;
+  type: LeadType;
+  status: LeadStatus;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  note: string | null;
+  assigneeId: number | null;
+  industryId: number | null;
+  industry: { id: number; name: string } | null;
+  leadSourceId: number | null;
+  leadSource: { id: number; name: string } | null;
+  creatorUserFullName: string | null;
+  createdAt: string;
+  statusDate?: string | null;
+}
+
+export interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+===== src/app/features/leads/models/lead-detail.model.ts =====
+
+export interface LookupItem {
+  id: number;
+  name: string;
+}
+
+export interface LeadDetailModel {
+  id: number;
+  idFromTenant: number;
+  type: string;
+  status: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  note: string | null;
+  assigneeId: number | null;
+  industryId: number | null;
+  industry: LookupItem | null;
+  leadSourceId: number | null;
+  leadSource: LookupItem | null;
+  idFromCreatorUser: number;
+  creatorUserFullName: string | null;
+  createdAt: string;
+  idFromLastModifiedUser: number | null;
+  updatedAt: string | null;
+  isDeleted: boolean;
+  statusDate?: string | null;
+}
+
+===== src/app/features/leads/pages/create-lead-page/create-update-lead-page.ts =====
+
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { LeadService } from '../../data-access/lead.service';
+
+type Option = { id: number; name: string };
+
+@Component({
+  selector: 'app-create-lead-page',
+  imports: [ReactiveFormsModule, RouterLink],
+  templateUrl: './create-update-lead-page.html',
+})
+export class CreateLeadPage {
+  private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private leadService = inject(LeadService);
+
+  // ?id=5 means edit mode
+  private id = Number(this.route.snapshot.queryParamMap.get('id'));
+  readonly isEdit = this.id > 0;
+
+  readonly ready = signal(!this.isEdit); // false until the lead is loaded
+  readonly saving = signal(false);
+  readonly error = signal('');
+
+  readonly industries = signal<Option[]>([]);
+  readonly leadSources = signal<Option[]>([]);
+  readonly assignees = signal<Option[]>([]);
+
+  readonly form = this.fb.group({
+    name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
+    industryId: this.fb.control<number | null>(null),
+    leadSourceId: this.fb.control<number | null>(null),
+    phone: ['', Validators.maxLength(25)],
+    email: ['', [Validators.email, Validators.maxLength(64)]],
+    address: ['', Validators.maxLength(255)],
+    note: [''],
+    assigneeId: this.fb.control<number | null>(null),
+  });
+
+  constructor() {
+    if (this.isEdit) this.loadLead();
+  }
+
+  private loadLead(): void {
+    this.leadService.getDetail(this.id).subscribe({
+      next: (lead: any) => {
+        this.form.patchValue({
+          name: lead.name,
+          industryId: lead.industry?.id ?? null,
+          leadSourceId: lead.leadSource?.id ?? null,
+          phone: lead.phone ?? '',
+          email: lead.email ?? '',
+          address: lead.address ?? '',
+          note: lead.note ?? '',
+          assigneeId: lead.assigneeId ?? null,
+        });
+
+        // show the current choices in the dropdowns
+        if (lead.industry) this.industries.set([lead.industry]);
+        if (lead.leadSource) this.leadSources.set([lead.leadSource]);
+
+        this.ready.set(true);
+      },
+      error: err => {
+        console.error('load failed:', err);
+        this.error.set('Failed to load lead.');
+      },
+    });
+  }
+
+  invalid(field: 'name' | 'email'): boolean {
+    const control = this.form.controls[field];
+    return control.invalid && control.touched;
+  }
+
+  save(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const v = this.form.getRawValue();
+    const dto = {
+      ...v,
+      name: v.name!.trim(),
+      phone: v.phone || null,
+      email: v.email || null,
+      address: v.address || null,
+      note: v.note || null,
+    };
+
+    this.saving.set(true);
+    this.error.set('');
+
+    const request = this.isEdit
+      ? this.leadService.update(this.id, dto)
+      : this.leadService.create(dto);
+
+    request.subscribe({
+      next: () => this.router.navigate(['/leads']),
+      error: err => {
+        console.error('save failed:', err);
+        this.error.set('Failed to save lead.');
+        this.saving.set(false);
+      },
+    });
+  }
+}
+
+===== src/app/features/leads/pages/create-lead-page/create-update-lead-page.html =====
+
+<div class="mx-auto max-w-7xl p-6">
+
+    <!-- Page Header -->
+  <div class="flex items-center justify-between gap-3">
+   <h1 class="text-2xl font-semibold text-slate-800">{{ isEdit ? 'Edit Lead' : 'Create Lead' }}</h1>
+
+    <a routerLink="/leads"
+       class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50">
+      <span aria-hidden="true">←</span>
+      Back
+    </a>
+  </div>
+
+  <div class="mt-3 rounded-xl border border-slate-200 bg-white p-5">
+    <form [formGroup]="form" (ngSubmit)="save()"
+          class="rounded-md border border-slate-200 px-4 py-6 sm:px-8">
+
+      <h2 class="border-b border-slate-200 pb-4 text-lg font-semibold uppercase text-sky-700">
+        Lead Info
+      </h2>
+
+      @if (error()) {
+        <p class="mt-4 text-sm text-red-600">{{ error() }}</p>
+      }
+
+      <div class="mt-6 space-y-5 text-sm sm:pr-6">
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="name" class="pt-3 font-medium text-slate-600 sm:text-right">
+            Name <span class="text-red-600">*</span>
+          </label>
+          <div>
+            <input id="name" formControlName="name" maxlength="100" placeholder="Enter lead name"
+                   class="h-12 w-full rounded-md border border-slate-300 bg-white px-4 outline-none focus:border-sky-500" />
+            @if (invalid('name')) {
+              <p class="mt-1 text-red-600">Name is required.</p>
+            }
+          </div>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="industry" class="pt-3 font-medium text-slate-600 sm:text-right">Industry</label>
+          <select id="industry" formControlName="industryId"
+                  class="h-12 w-full rounded-md border border-slate-300 bg-white px-4 outline-none focus:border-sky-500">
+            <option [ngValue]="null">Select industry</option>
+            @for (item of industries(); track item.id) {
+              <option [ngValue]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="source" class="pt-3 font-medium text-slate-600 sm:text-right">Lead Source</label>
+          <select id="source" formControlName="leadSourceId"
+                  class="h-12 w-full rounded-md border border-slate-300 bg-white px-4 outline-none focus:border-sky-500">
+            <option [ngValue]="null">Select source</option>
+            @for (item of leadSources(); track item.id) {
+              <option [ngValue]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="assignee" class="pt-3 font-medium text-slate-600 sm:text-right">Assignee</label>
+          <select id="assignee" formControlName="assigneeId"
+                  class="h-12 w-full rounded-md border border-slate-300 bg-white px-4 outline-none focus:border-sky-500">
+            <option [ngValue]="null">Select assignee</option>
+            @for (item of assignees(); track item.id) {
+              <option [ngValue]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="phone" class="pt-3 font-medium text-slate-600 sm:text-right">Phone</label>
+          <input id="phone" type="tel" formControlName="phone" maxlength="25" placeholder="Enter phone number"
+                 class="h-12 w-full rounded-md border border-slate-300 bg-white px-4 outline-none focus:border-sky-500" />
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="email" class="pt-3 font-medium text-slate-600 sm:text-right">Email</label>
+          <div>
+            <input id="email" type="email" formControlName="email" maxlength="64" placeholder="Enter email"
+                   class="h-12 w-full rounded-md border border-slate-300 bg-white px-4 outline-none focus:border-sky-500" />
+            @if (invalid('email')) {
+              <p class="mt-1 text-red-600">Enter a valid email.</p>
+            }
+          </div>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="address" class="pt-3 font-medium text-slate-600 sm:text-right">Address</label>
+          <input id="address" formControlName="address" maxlength="255" placeholder="Enter address"
+                 class="h-12 w-full rounded-md border border-slate-300 bg-white px-4 outline-none focus:border-sky-500" />
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-[220px_1fr] sm:gap-4">
+          <label for="note" class="pt-3 font-medium text-slate-600 sm:text-right">Description</label>
+          <textarea id="note" formControlName="note" rows="4" placeholder="Enter description"
+                    class="w-full rounded-md border border-slate-300 bg-white px-4 py-3 outline-none focus:border-sky-500"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end border-t border-slate-200 pt-4">
+        <button type="submit" [disabled]="saving() || !ready()"
+                class="rounded-md bg-sky-700 px-5 py-2 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-50">
+          {{ saving() ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+===== src/app/features/leads/pages/lead-detail/lead-detail.ts =====
+
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ChevronDown, LucideAngularModule, Plus } from 'lucide-angular';
+import { finalize } from 'rxjs';
+import { ContactList } from '../../../contacts/pages/contact-list/contact-list';
+import { LeadService } from '../../data-access/lead.service';
+import { LeadDetailModel } from '../../models/lead-detail.model';
+
+type LeadSettingsTab = 'detail' | 'contact' | 'activity' | 'task';
+
+interface LeadTab {
+  id: LeadSettingsTab;
+  label: string;
+  buttonLabel?: string;
+  action?: string;
+}
+
+@Component({
+  selector: 'app-lead-detail',
+  imports: [DatePipe, RouterLink, ContactList, LucideAngularModule],
+  templateUrl: './lead-detail.html',
+})
+export class LeadDetail implements OnInit {
+  private route = inject(ActivatedRoute);
+  private leadService = inject(LeadService);
+
+  // Icons used in the HTML
+  readonly ChevronDown = ChevronDown;
+  readonly Plus = Plus;
+
+  readonly tabs: LeadTab[] = [
+    { id: 'detail', label: 'Details' },
+    { id: 'contact', label: 'Contacts', buttonLabel: 'Contact', action: 'Add Contact' },
+    { id: 'activity', label: 'Activities', buttonLabel: 'Activity', action: 'Add Activity' },
+    { id: 'task', label: 'Tasks', buttonLabel: 'Task', action: 'Add Task' },
+  ];
+
+  activeTab = signal<LeadSettingsTab>('detail');
+  current = computed(() => this.tabs.find(t => t.id === this.activeTab())!);
+  showActionMenu = signal(false);
+
+  lead = signal<LeadDetailModel | null>(null);
+  loading = signal(false);
+  error = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.loadDetail();
+  }
+
+  loadDetail(): void {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+
+    if (!id) {
+      this.error.set('Invalid lead ID.');
+      return;
+    }
+
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.leadService
+      .getDetail(id)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: result => this.lead.set(result),
+        error: err => {
+          console.error('getDetail failed:', err);
+          this.error.set('Failed to load lead detail.');
+        },
+      });
+  }
+
+  runAction(): void {
+    this.showActionMenu.set(false);
+    // TODO: open the add form for the current tab
+    console.log('Action:', this.current().action);
+  }
+}
+
+===== src/app/features/leads/pages/lead-detail/lead-detail.html =====
+
+<header class="mb-4 flex items-center justify-between gap-4">
+  <h1 class="text-xl font-semibold text-neutral-900">View Lead Details</h1>
+
+  <a routerLink="/leads"
+     class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50">
+    <span aria-hidden="true">←</span>
+    Back
+  </a>
+</header>
+
+<div class="rounded-2xl bg-blue-50 p-4">
+
+  <nav class="flex gap-1 overflow-x-auto rounded-xl bg-white p-1">
+    @for (tab of tabs; track tab.id) {
+      <button type="button" (click)="activeTab.set(tab.id); showActionMenu.set(false)"
+              class="whitespace-nowrap rounded-lg px-4 py-2 text-sm"
+              [class]="activeTab() === tab.id
+                ? 'bg-blue-100 font-medium text-neutral-900'
+                : 'text-neutral-500 hover:bg-neutral-50'">
+        {{ tab.label }}
+      </button>
+    }
+  </nav>
+
+  <section class="mt-3 rounded-xl border border-neutral-200 bg-white p-5">
+    <div class="mb-5 flex items-center justify-between gap-3">
+      <h2 class="text-lg font-semibold text-neutral-900">{{ current().label }}</h2>
+
+      @if (current().action) {
+        <div class="relative">
+          <button type="button" (click)="showActionMenu.set(!showActionMenu())"
+                  class="flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 text-[13px] font-semibold text-white transition hover:bg-blue-700"
+                  aria-haspopup="menu" [attr.aria-expanded]="showActionMenu()">
+            {{ current().buttonLabel }}
+            <lucide-icon [img]="ChevronDown" class="size-4 transition-transform duration-200"
+                         [class.rotate-180]="showActionMenu()"></lucide-icon>
+          </button>
+
+          @if (showActionMenu()) {
+            <button type="button" class="fixed inset-0 z-20 cursor-default"
+                    aria-label="Close menu" tabindex="-1"
+                    (click)="showActionMenu.set(false)"></button>
+
+            <div role="menu"
+                 class="absolute right-0 top-full z-30 mt-1.5 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl ring-1 ring-black/5">
+              <button type="button" role="menuitem" (click)="runAction()"
+                      class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900">
+                <lucide-icon [img]="Plus" class="size-4 text-slate-400"></lucide-icon>
+                {{ current().action }}
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @switch (activeTab()) {
+      @case ('detail') {
+        @if (loading()) {
+          <p class="text-sm text-neutral-500">Loading...</p>
+        } @else if (error()) {
+          <p class="text-sm text-red-600">{{ error() }}</p>
+          <button type="button" (click)="loadDetail()" class="mt-2 text-sm font-medium text-blue-600">
+            Retry
+          </button>
+        } @else {
+          @if (lead(); as item) {
+            <h3 class="mb-3 text-sm font-semibold uppercase text-blue-600">Lead Info</h3>
+
+            <dl class="grid grid-cols-[minmax(8rem,16rem)_1fr] gap-x-6 gap-y-3 pl-4 text-sm">
+              <dt class="text-neutral-500">Name</dt>
+              <dd class="text-neutral-900">{{ item.name }}</dd>
+
+              <dt class="text-neutral-500">Type</dt>
+              <dd class="text-neutral-900">{{ item.type }}</dd>
+
+              <dt class="text-neutral-500">Status</dt>
+              <dd>
+                <div class="flex items-center gap-2">
+                  <span class="rounded bg-blue-500 px-2 py-0.5 text-xs font-medium text-white">
+                    {{ item.status }}
+                  </span>
+                  @if (item.statusDate) {
+                    <span class="rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-xs font-medium text-neutral-700">
+                      {{ item.statusDate | date: 'dd/MM/yyyy' }}
+                    </span>
+                  }
+                </div>
+              </dd>
+
+              <dt class="text-neutral-500">Phone</dt>
+              <dd class="text-neutral-900">{{ item.phone || '—' }}</dd>
+
+              <dt class="text-neutral-500">Email</dt>
+              <dd class="break-all text-neutral-900">{{ item.email || '—' }}</dd>
+
+              <dt class="text-neutral-500">Address</dt>
+              <dd class="text-neutral-900">{{ item.address || '—' }}</dd>
+
+              <dt class="text-neutral-500">Industry</dt>
+              <dd class="text-neutral-900">{{ item.industry?.name ?? '—' }}</dd>
+
+              <dt class="text-neutral-500">Lead Source</dt>
+              <dd class="text-neutral-900">{{ item.leadSource?.name ?? '—' }}</dd>
+
+              <dt class="text-neutral-500">Note</dt>
+              <dd class="text-neutral-900">{{ item.note || '—' }}</dd>
+
+              <dt class="text-neutral-500">Created By</dt>
+              <dd class="text-neutral-900">{{ item.creatorUserFullName || '—' }}</dd>
+
+              <dt class="text-neutral-500">Created At</dt>
+              <dd class="text-neutral-900">{{ item.createdAt | date: 'dd/MM/yyyy' }}</dd>
+            </dl>
+          }
+        }
+      }
+      @case ('contact') { <app-contact-list /> }
+      @case ('activity') { <p class="text-sm text-neutral-500">Display lead activities here.</p> }
+      @case ('task') { <p class="text-sm text-neutral-500">Display lead tasks here.</p> }
+    }
+  </section>
+</div>

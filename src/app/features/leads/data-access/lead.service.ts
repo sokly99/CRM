@@ -9,7 +9,7 @@ const TIMEOUT_MS = 15000; // wait 15 seconds, then show an error
 @Injectable({ providedIn: 'root' })
 export class LeadService {
   private http = inject(HttpClient);
- private url = `${environment.apiUrl}/Lead`;
+  private url = `${environment.apiUrl}/Lead`;
 
   // Data for the page
   readonly leads = signal<Lead[]>([]);
@@ -103,7 +103,7 @@ changeStatus(r: { id: number; type: string; status: string; date: string }): Obs
       activities: 0,
       contacts: 0,
       tasks: 0,
-     
+
     };
   }
 }

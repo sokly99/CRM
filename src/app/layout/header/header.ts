@@ -1,9 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { Bell, LucideAngularModule } from 'lucide-angular';
 import { filter, map, startWith } from 'rxjs';
-import { AuthService, Role } from '../../core/auth/auth.service';
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-header',
@@ -17,18 +17,45 @@ export class Header {
 
   readonly Bell = Bell;
 
-  // Company and user info (get these from login later)
   readonly companyName = 'ABC Co., Ltd.';
-  readonly userName = 'Test User';
-  readonly initials = 'TU';
 
-  // Profile menu
   readonly showProfile = signal(false);
-  readonly roleName = signal('Sales Manager');
-  readonly roles: { value: Role; label: string }[] = [
-    { value: 'SalesManager', label: 'Sales Manager' },
-    { value: 'SalesStaff', label: 'Sales Staff' },
-  ];
+
+  // Get information from the logged-in user
+  readonly userName = computed(() =>
+    this.auth.user()?.fullName ?? 'User'
+  );
+
+  readonly initials = computed(() => {
+    const name = this.userName().trim();
+
+    return name
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(part => part.charAt(0))
+      .join('')
+      .toUpperCase();
+  });
+
+  readonly roleName = computed(() => {
+    const role = this.auth.user()?.role;
+
+    switch (role) {
+      case 'Admin':
+        return 'Administrator';
+      case 'SalesManager':
+        return 'Sales Manager';
+      case 'SalesStaff':
+        return 'Sales Staff';
+      default:
+        return 'User';
+    }
+  });
+
+  logout(): void {
+    this.showProfile.set(false);
+    this.auth.logout();
+  }
 
   title = toSignal(
     this.router.events.pipe(
@@ -37,20 +64,20 @@ export class Header {
       map(() => {
         let route = this.router.routerState.snapshot.root;
         let title = '';
+
         while (route) {
           const t = route.routeConfig?.title;
-          if (typeof t === 'string') title = t;
+
+          if (typeof t === 'string') {
+            title = t;
+          }
+
           route = route.firstChild!;
         }
+
         return title;
       }),
     ),
     { initialValue: '' },
   );
-
-  change(role: Role, label: string): void {
-    this.auth.switchRole(role);
-    this.roleName.set(label);
-    this.showProfile.set(false);
-  }
 }

@@ -1,44 +1,100 @@
 <header class="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-6">
+
   <div class="flex items-center gap-3">
-    <h1 class="text-lg font-semibold text-slate-900">{{ title() }}</h1>
+    <h1 class="text-lg font-semibold text-slate-900">
+      {{ title() }}
+    </h1>
+
     <span class="h-5 w-px bg-slate-200"></span>
-    <span class="text-sm font-medium text-slate-500">{{ companyName }}</span>
+
+    <span class="text-sm font-medium text-slate-500">
+      {{ companyName }}
+    </span>
   </div>
 
   <div class="flex items-center gap-4">
-    <button type="button" class="relative rounded-md p-2 text-slate-500 hover:bg-slate-100"
-            title="Notifications">
+
+    <!-- Notifications -->
+    <button
+      type="button"
+      class="relative rounded-md p-2 text-slate-500 hover:bg-slate-100"
+      title="Notifications"
+    >
       <lucide-icon [img]="Bell" [size]="20" />
-      <span class="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500"></span>
+
+      <span
+        class="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500">
+      </span>
     </button>
 
+    <!-- User Profile -->
     <div class="relative border-l border-slate-200 pl-4">
-      <button type="button" (click)="showProfile.set(!showProfile())"
-              class="flex cursor-pointer items-center gap-2 rounded-lg p-1 hover:bg-slate-50">
-        <span class="flex size-9 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
-          {{ initials }}
+
+      <button
+        type="button"
+        (click)="showProfile.set(!showProfile())"
+        class="flex cursor-pointer items-center gap-2 rounded-lg p-1 hover:bg-slate-50"
+      >
+
+        <!-- Avatar -->
+        <span
+          class="flex size-9 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white"
+        >
+          {{ initials() }}
         </span>
+
+        <!-- User Information -->
         <span class="text-left leading-tight">
-          <span class="block text-sm font-semibold text-slate-900">{{ userName }}</span>
-          <span class="block text-xs text-slate-500">{{ roleName() }}</span>
+
+          <span class="block text-sm font-semibold text-slate-900">
+            {{ userName() }}
+          </span>
+
+          <span class="block text-xs text-slate-500">
+            {{ roleName() }}
+          </span>
+
         </span>
       </button>
 
+      <!-- Profile Dropdown -->
       @if (showProfile()) {
-        <button type="button" class="fixed inset-0 z-20 cursor-default" aria-label="Close menu"
-                (click)="showProfile.set(false)"></button>
 
-        <div class="absolute right-0 top-full z-30 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
-          <p class="px-2.5 py-1 text-xs font-semibold text-slate-400">Switch role (testing)</p>
-          @for (r of roles; track r.value) {
-            <button type="button" (click)="change(r.value, r.label)"
-                    class="block w-full cursor-pointer rounded-lg px-2.5 py-2 text-left text-sm hover:bg-slate-100"
-                    [class.text-blue-600]="roleName() === r.label">
-              {{ r.label }}
-            </button>
-          }
+        <button
+          type="button"
+          class="fixed inset-0 z-20 cursor-default"
+          aria-label="Close menu"
+          (click)="showProfile.set(false)"
+        ></button>
+
+        <div
+          class="absolute right-0 top-full z-30 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+        >
+
+          <div class="border-b border-slate-100 px-2.5 py-2">
+
+            <p class="text-sm font-semibold text-slate-900">
+              {{ userName() }}
+            </p>
+
+            <p class="text-xs text-slate-500">
+              {{ roleName() }}
+            </p>
+
+          </div>
+
+          <!-- Logout -->
+          <button
+            type="button"
+            (click)="logout()"
+            class="mt-1 block w-full cursor-pointer rounded-lg px-2.5 py-2 text-left text-sm text-red-600 hover:bg-red-50"
+          >
+            Sign out
+          </button>
+
         </div>
       }
+
     </div>
   </div>
 </header>
