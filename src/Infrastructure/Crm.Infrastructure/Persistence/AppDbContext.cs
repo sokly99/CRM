@@ -5,13 +5,19 @@ namespace Crm.Infrastructure.Persistence;
 
 public class AppDbContext : DbContext
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    public AppDbContext(DbContextOptions<AppDbContext> options) 
+        : base(options) { }
+
+    
 
    // public DbSet<Company> Companies => Set<Company>();
     public DbSet<Lead> Lead => Set<Lead>();
+    public DbSet<LeadAssignmentHistory> LeadAssignmentHistory => Set<LeadAssignmentHistory>();
     public DbSet<Industry> Industry => Set<Industry>();
     public DbSet<LeadSource> LeadSource => Set<LeadSource>();
-   
+
+    // public object User { get; internal set; }
+    public DbSet<User> User => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,11 +43,32 @@ public class AppDbContext : DbContext
             e.Property(x => x.Email).HasMaxLength(150);
             e.Property(x => x.Address).HasMaxLength(300);
 
-            e.HasOne(x => x.Industry).WithMany().HasForeignKey(x => x.IndustryId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne(x => x.LeadSource).WithMany().HasForeignKey(x => x.LeadSourceId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Industry)
+                .WithMany()
+                .HasForeignKey(x => x.IndustryId)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.LeadSource)
+                .WithMany()
+                .HasForeignKey(x => x.LeadSourceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(x => x.AssigneeId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             e.HasIndex(x => x.Status);
             e.HasQueryFilter(x => !x.IsDeleted);
+        });
+
+        modelBuilder.Entity<LeadAssignmentHistory>(e =>
+        {
+            e.ToTable("lead_assignment_histories");
+            e.HasKey(x => x.Id);
+            e.HasOne<Lead>()
+                .WithMany()
+                .HasForeignKey(x => x.LeadId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Industry>(e =>
@@ -51,7 +78,9 @@ public class AppDbContext : DbContext
             e.Property(x => x.Name).HasMaxLength(100).IsRequired();
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             
-            e.HasIndex(x => new { x.IdFromTenant, x.Name }).IsUnique().HasFilter("\"IsDeleted\" = false");
+            e.HasIndex(x => new { x.IdFromTenant, x.Name })
+                .IsUnique()
+                .HasFilter("\"IsDeleted\" = false");
             e.HasQueryFilter(x => !x.IsDeleted);
         });
 
@@ -61,10 +90,21 @@ public class AppDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).HasMaxLength(150).IsRequired();
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
-            e.HasIndex(x => x.Name).IsUnique();
+
             // Unique per tenant, ignoring soft-deleted rows
             e.HasIndex(x => new { x.IdFromTenant, x.Name }).IsUnique().HasFilter("\"IsDeleted\" = false");
             e.HasQueryFilter(x => !x.IsDeleted);
+        });
+
+        modelBuilder.Entity<User>(e =>
+        {
+            e.ToTable("users");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.FullName).HasMaxLength(100).IsRequired();
+            e.Property(x => x.Email).HasMaxLength(150).IsRequired();
+            e.Property(x => x.PasswordHash).IsRequired();
+            e.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(x => x.Email).IsUnique();   // one account per email
         });
     }
 }

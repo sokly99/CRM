@@ -2,6 +2,7 @@
 using Crm.Application.Common.Extensions;
 using Crm.Application.Leads;
 using Crm.Application.Leads.Dtos;
+using Crm.Application.Users;
 using Crm.Domain.Entities;
 using Crm.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -11,34 +12,64 @@ namespace Crm.Infrastructure.Repository;
 public class LeadRepository : ILeadRepository
 {
     private readonly AppDbContext _dbContext;
+    private readonly ICurrentUser _currentUser;
 
+    private int TenantId => _currentUser.TenantId; 
     // Temporary test company. Get this from login later.
-    private const int TenantId = 1;
+    // private const int TenantId = 1;
 
-    public LeadRepository(AppDbContext dbContext)
+    public LeadRepository(AppDbContext dbContext,ICurrentUser currentUser )
     {
         _dbContext = dbContext;
+        _currentUser = currentUser;
+    }
+
+    // The only leads the current user is allowed to touch
+    private IQueryable<Lead> AccessibleLeads()
+    {
+        var query = _dbContext.Lead.Where(x => x.IdFromTenant == TenantId);
+
+        if (_currentUser.Role == UserRole.SalesStaff)
+        query = query.Where(x => x.AssigneeId == _currentUser.UserId);
+
+        return query;
     }
 
     public async Task<Lead> Create(Lead entity)
     {
+        // Both saves succeed, or neither does
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
         _dbContext.Lead.Add(entity);
-        await _dbContext.SaveChangesAsync();
+        await _dbContext.SaveChangesAsync(); // the lead gets its Id here
+
+        if (entity.AssigneeId.HasValue)
+        {
+            _dbContext.LeadAssignmentHistory.Add(LeadAssignmentHistory.Create(
+                entity.Id, null, entity.AssigneeId.Value, _currentUser.UserId
+            ));
+            await _dbContext.SaveChangesAsync();
+        }
+
+        await transaction.CommitAsync();
+
         return entity;
     }
 
     public async Task<Lead?> GetById(int id)
     {
-        return await _dbContext.Lead
+        // return await _dbContext.Lead
+        return await AccessibleLeads()
             .Include(x => x.Industry)
             .Include(x => x.LeadSource)
-            .FirstOrDefaultAsync(x => x.Id == id && x.IdFromTenant == TenantId);
+            .FirstOrDefaultAsync(x => x.Id == id && x.IdFromTenant == _currentUser.TenantId);
     }
 
     public async Task<PagedResultDto<Lead>> GetList(GetLeadListInput input)
     {
-        var query = _dbContext.Lead.AsNoTracking()
-            .Where(x => x.IdFromTenant == TenantId);
+        // var query = _dbContext.Lead.AsNoTracking()
+        //     .Where(x => x.IdFromTenant == _currentUser.TenantId);
+        var query = AccessibleLeads().AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(input.Keyword))
         {
@@ -96,5 +127,11 @@ public class LeadRepository : ILeadRepository
         lead.Delete(userId);
         await _dbContext.SaveChangesAsync();
         return true;
+    }
+
+    public async Task SaveAssignment(LeadAssignmentHistory history)
+    {
+        _dbContext.LeadAssignmentHistory.Add(history);
+        await _dbContext.SaveChangesAsync(); // saves the lead change and history together
     }
 }

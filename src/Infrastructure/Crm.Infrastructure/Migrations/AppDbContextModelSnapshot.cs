@@ -47,8 +47,8 @@ namespace Crm.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("character varying(150)");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -60,7 +60,7 @@ namespace Crm.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
+                    b.HasIndex("IdFromTenant", "Name")
                         .IsUnique()
                         .HasFilter("\"IsDeleted\" = false");
 
@@ -79,8 +79,8 @@ namespace Crm.Infrastructure.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
-                    b.Property<int?>("AssigneeId")
-                        .HasColumnType("integer");
+                    b.Property<long?>("AssigneeId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -138,6 +138,8 @@ namespace Crm.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AssigneeId");
+
                     b.HasIndex("IndustryId");
 
                     b.HasIndex("LeadSourceId");
@@ -145,6 +147,36 @@ namespace Crm.Infrastructure.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("leads", (string)null);
+                });
+
+            modelBuilder.Entity("Crm.Domain.Entities.LeadAssignmentHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("AssignedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("LeadId")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("NewAssigneeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("PreviousAssigneeId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeadId");
+
+                    b.ToTable("lead_assignment_histories", (string)null);
                 });
 
             modelBuilder.Entity("Crm.Domain.Entities.LeadSource", b =>
@@ -185,15 +217,64 @@ namespace Crm.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
+                    b.HasIndex("IdFromTenant", "Name")
                         .IsUnique()
                         .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("lead_sources", (string)null);
                 });
 
+            modelBuilder.Entity("Crm.Domain.Entities.User", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("IdFromTenant")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("users", (string)null);
+                });
+
             modelBuilder.Entity("Crm.Domain.Entities.Lead", b =>
                 {
+                    b.HasOne("Crm.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("AssigneeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Crm.Domain.Entities.Industry", "Industry")
                         .WithMany()
                         .HasForeignKey("IndustryId")
@@ -207,6 +288,15 @@ namespace Crm.Infrastructure.Migrations
                     b.Navigation("Industry");
 
                     b.Navigation("LeadSource");
+                });
+
+            modelBuilder.Entity("Crm.Domain.Entities.LeadAssignmentHistory", b =>
+                {
+                    b.HasOne("Crm.Domain.Entities.Lead", null)
+                        .WithMany()
+                        .HasForeignKey("LeadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

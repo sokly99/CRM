@@ -21,6 +21,7 @@ namespace Crm.Domain.Entities
         public string Name { get; protected set; } = string.Empty;
 
         public LookupStatus Status { get; protected set; } = LookupStatus.Active;
+        
 
         // Audit
         public long? IdFromCreatorUser { get; protected set; }

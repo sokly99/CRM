@@ -3,11 +3,13 @@ using Crm.Application.DTOs.lead;
 
 using Crm.Application.Leads;
 using Crm.Application.Leads.Dtos;
-
+using Crm.Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Crm.WebApi.Controllers.Leads
 {
+    [Authorize]   // every endpoint below now requires a valid token
     [ApiController]
     [Route("api/[controller]")]
     public class LeadController : ControllerBase
@@ -22,8 +24,20 @@ namespace Crm.WebApi.Controllers.Leads
         [HttpPost("create")]
         public async Task<IActionResult> Create(CreateLeadDto input)
         {
-            var lead = await _leadManager.Create(input);
-            return Ok(lead);
+            try
+            {
+                return Ok(await _leadManager.Create(input));
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(403, new { message = ex.Message });
+            }
+            // var lead = await _leadManager.Create(input);
+            // return Ok(lead);
         }
 
 
@@ -49,7 +63,6 @@ namespace Crm.WebApi.Controllers.Leads
             return Ok(result);
         }
 
-
         [HttpPost("update/{id}")]
         public async Task<IActionResult> Update(int id, UpdateLeadDto input)
         {
@@ -63,6 +76,8 @@ namespace Crm.WebApi.Controllers.Leads
             return Ok(lead);
         }
 
+// Could be admin and manager can delete lead
+// [Authorize(Roles = Roles.Admin + "," + Roles.SalesManager)]
 
         [HttpPost("delete/{id}")]
         public async Task<IActionResult> Delete(int id)
@@ -75,6 +90,31 @@ namespace Crm.WebApi.Controllers.Leads
             }
 
             return NoContent();
+        }
+
+
+
+        [Authorize(Roles = Roles.Admin + "," + Roles.SalesManager)]
+        [HttpGet("AssignableStaff")]
+        public async Task<IActionResult> GetAssignableStaff()
+        {
+            return Ok(await _leadManager.GetAssignableStaff());
+        }
+
+
+
+        [Authorize(Roles = Roles.Admin + "," + Roles.SalesManager)]
+        [HttpPut("{id}/Assign")]
+        public async Task<IActionResult> Assign(int id, AssignLeadDto input)
+        {
+            try
+            {
+                var lead = await _leadManager.Assign(id, input);
+                return lead == null ? NotFound() : Ok(lead);
+            } catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message});
+            }
         }
     }
 }

@@ -46,7 +46,7 @@ namespace Crm.Domain.Entities
         public string? Note { get; protected set; }
 
         // Ownership
-        public int? AssigneeId { get; protected set; }
+        public long? AssigneeId { get; protected set; }
 
         // Relationships
         public int? IndustryId { get; protected set; }
@@ -76,7 +76,7 @@ namespace Crm.Domain.Entities
             string? email,
             string? address,
             string? note,
-            int? assigneeId)
+            long? assigneeId)
         {
             var lead = new Lead
             {
@@ -104,7 +104,7 @@ namespace Crm.Domain.Entities
             string? address,
             LeadStatus? status,
             string? note,
-            int? assigneeId)
+            long? assigneeId)
         {
             SetInformation(name, phone, email, address, note);
             IndustryId = industryId;
@@ -121,7 +121,7 @@ namespace Crm.Domain.Entities
             MarkAsModified(userId);
         }
 
-        public void AssignTo(int? assigneeId, long? userId)
+        public void AssignTo(long? assigneeId, long? userId)
         {
             AssigneeId = assigneeId;
             MarkAsModified(userId);

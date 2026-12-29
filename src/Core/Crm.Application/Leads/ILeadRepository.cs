@@ -11,5 +11,8 @@ namespace Crm.Application.Leads
         Task<PagedResultDto<Lead>> GetList(GetLeadListInput input);
         Task<Lead> Update(Lead entity);
         Task<bool> Delete(int id, long? userId);
+
+        Task SaveAssignment(LeadAssignmentHistory history);
+
     }
 }

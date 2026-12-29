@@ -12,5 +12,12 @@ namespace Crm.Application.Leads
         Task<PagedResultDto<Lead>> GetList(GetLeadListInput input);
         Task<Lead?> Update(int id, UpdateLeadDto input);
         Task<bool> Delete(int id);
+
+
+
+        Task<List<SalesStaffDto>> GetAssignableStaff();
+
+        // ILeadManager.cs
+        Task<Lead?> Assign(int id, AssignLeadDto input);
     }
 }

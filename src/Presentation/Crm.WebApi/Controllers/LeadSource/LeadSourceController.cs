@@ -1,18 +1,19 @@
 
 using Crm.Application.LeadSources;
 using Crm.Application.LeadSources.Dtos;
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Crm.WebApi.Controllers.LeadSources;
 
+[Authorize]
 [ApiController]
 [Route("api/lead-sources")]
 public class LeadSourceController : ControllerBase
 {
     // Temporary for local testing
-    private const int TenantId = 1;
-    private static readonly long? UserId = null;
+    // private const int TenantId = 1;
+    // private static readonly long? UserId = null;
     private readonly ILeadSourceManager _leadSourceManager;
     public LeadSourceController(ILeadSourceManager manager)
     {

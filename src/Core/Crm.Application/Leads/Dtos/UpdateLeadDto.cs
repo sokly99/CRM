@@ -21,6 +21,6 @@ namespace Crm.Application.Leads.Dtos
 
         public LeadStatus? Status { get; set; }
         public string? Note { get; set; }
-        public int? AssigneeId { get; set; }
+        public long? AssigneeId { get; set; }
     }
 }

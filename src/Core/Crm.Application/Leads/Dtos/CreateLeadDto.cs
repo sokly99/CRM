@@ -21,6 +21,6 @@ namespace Crm.Application.DTOs.lead
 
         public string? Note { get; set; }
 
-        public int? AssigneeId { get; set; }
+        public long? AssigneeId { get; set; }
     }
 }

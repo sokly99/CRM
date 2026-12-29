@@ -1,9 +1,12 @@
 using Crm.Application.Industries;
 using Crm.Application.Industries.Dtos;
+using Crm.Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Crm.WebApi.Controllers.Industries;
 
+[Authorize]
 [ApiController]
 [Route("api/industries")]
 public class IndustryController : ControllerBase
@@ -35,7 +38,8 @@ public class IndustryController : ControllerBase
 
         return Ok(industry);
     }
-
+    
+[Authorize(Roles = Roles.Admin + "," + Roles.SalesManager)]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateIndustryDto input)
     {

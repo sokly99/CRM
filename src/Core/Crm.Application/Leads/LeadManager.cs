@@ -1,6 +1,7 @@
 ﻿using Crm.Application.Common.Dtos;
 using Crm.Application.DTOs.lead;
 using Crm.Application.Leads.Dtos;
+using Crm.Application.Users;
 using Crm.Domain.Entities;
 
 namespace Crm.Application.Leads;
@@ -8,24 +9,33 @@ namespace Crm.Application.Leads;
 public class LeadManager : ILeadManager
 {
     private readonly ILeadRepository _leadRepository;
+    private readonly ICurrentUser _currentUser;
+    private readonly IUserRepository _userRepository;
 
     // Temporary test values. Get these from login later.
-    private int tenantId = 1;
-    private long userId = 1;
-    private string userName = "Test User";
+    // private int tenantId = 1;
+    // private long userId = 1;
+    // private string userName = "Test User";
 
-    public LeadManager(ILeadRepository leadRepository)
+    public LeadManager(
+        ILeadRepository leadRepository, 
+        ICurrentUser currentUser, 
+        IUserRepository userRepository)
     {
         _leadRepository = leadRepository;
+        _currentUser = currentUser;
+        _userRepository = userRepository;
     }
 
     public async Task<Lead> Create(CreateLeadDto input)
     {
+        var assigneeId = await ResolveAssignee(input.AssigneeId);
+
         var lead = Lead.Create(
-            tenantId, userId, userName,
+            _currentUser.TenantId, _currentUser.UserId, _currentUser.FullName,
             input.Name, input.IndustryId, input.LeadSourceId,
             input.Phone, input.Email, input.Address,
-            input.Note, input.AssigneeId);
+            input.Note, assigneeId);
 
         return await _leadRepository.Create(lead);
     }
@@ -46,7 +56,7 @@ public class LeadManager : ILeadManager
         if (lead == null) return null;
 
         lead.Update(
-            userId, input.Name, input.IndustryId, input.LeadSourceId,
+            _currentUser.UserId, input.Name, input.IndustryId, input.LeadSourceId,
             input.Phone, input.Email, input.Address,
             input.Status, input.Note, input.AssigneeId);
 
@@ -55,6 +65,63 @@ public class LeadManager : ILeadManager
 
     public async Task<bool> Delete(int id)
     {
-        return await _leadRepository.Delete(id, userId);
+        return await _leadRepository.Delete(id, _currentUser.UserId);
+    }
+
+    
+
+
+
+    // Assign ==========================
+    public async Task<List<SalesStaffDto>> GetAssignableStaff()
+    {
+        // Only staff from the logged-in user's company
+        var staff = await _userRepository.GetActiveSalesStaff(_currentUser.TenantId);
+
+        // Convert each User to the smaller DTO
+        return staff.Select(u => new SalesStaffDto(u.Id, u.FullName, u.Email)).ToList();
+    }
+
+    private async Task<long> ResolveAssignee(long? requestedId)
+    {
+            // Sales Staff: always themselves
+        if (_currentUser.Role == UserRole.SalesStaff)
+        {
+            if (requestedId.HasValue && requestedId != _currentUser.UserId)
+                throw new UnauthorizedAccessException("You can only assign leads to yourself.");
+
+            return _currentUser.UserId;
+        }
+
+        // Manager or Admin: must choose someone
+        if (!requestedId.HasValue)
+            throw new ArgumentException("Please select a sales staff member.");
+
+        // The tenant filter hides users from other companies
+        var staff = await _userRepository.GetById(requestedId.Value, _currentUser.TenantId);
+
+        if (staff == null || !staff.CanBeAssignedLeads())
+            throw new ArgumentException("The selected user cannot be assigned leads.");
+
+
+        return staff.Id;
+    }
+
+    public async Task<Lead?> Assign(int id, AssignLeadDto input)
+    {
+        var lead = await _leadRepository.GetById(id); // own company only
+        if (lead == null) return null;
+
+        var newAssigneeId = await ResolveAssignee(input.AssigneeId); // same checks as create
+
+        var previousId = lead.AssigneeId;
+        if (previousId == newAssigneeId)
+            throw new ArgumentException("This lead is already assigned to this user.");
+            lead.AssignTo(newAssigneeId, _currentUser.UserId);
+
+            await _leadRepository.SaveAssignment(LeadAssignmentHistory.Create(
+                lead.Id, previousId, newAssigneeId, _currentUser.UserId
+            ));
+        return lead;
     }
 }
