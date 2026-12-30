@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { ApiLead, Lead, PagedResult } from '../models/lead.model';
+import { ApiLead, AssignableStaff, Lead, PagedResult } from '../models/lead.model';
 import { LeadDetailModel } from '../models/lead-detail.model';
 import { environment } from '../../../../environments/environment';
 import { Observable, finalize, tap, timeout } from 'rxjs';
@@ -83,7 +83,16 @@ changeStatus(r: { id: number; type: string; status: string; date: string }): Obs
       timeout(TIMEOUT_MS),
       tap(() => this.load()), // reload the table
     );
-}
+  }
+
+  // inside LeadService
+  getAssignableStaff() {
+    return this.http.get<AssignableStaff[]>(`${this.url}/AssignableStaff`);
+  }
+
+  assign(leadId: number, assigneeId: number) {
+    return this.http.put(`${this.url}/${leadId}/Assign`, { assigneeId  });
+  }
 
   // Change API data into a table row
   private toRow(item: ApiLead): Lead {
@@ -92,12 +101,12 @@ changeStatus(r: { id: number; type: string; status: string; date: string }): Obs
       name: item.name,
       type: item.type,
       status: item.status,
-       statusDate: item.statusDate,
+      statusDate: item.statusDate,
       collectionDate: item.createdAt,
       industry: item.industry?.name ?? '',
       phone: item.phone ?? '',
       source: item.leadSource?.name ?? '',
-      owner: '—',
+      owner: item.assigneeId ? (item.assigneeFullName ?? `Staff #${item.assigneeId}`) : '',
       recordedBy: item.creatorUserFullName ?? '',
       recordedAt: item.createdAt,
       activities: 0,

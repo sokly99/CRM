@@ -22,7 +22,7 @@ export class AuthService {
 
   // Restores the login after a page refresh
   private session = signal<LoginResult | null>(
-    JSON.parse(localStorage.getItem('session') ?? 'null'),
+    JSON.parse(sessionStorage.getItem('session') ?? 'null'),
   );
 
 
@@ -34,13 +34,13 @@ export class AuthService {
   return this.http
     .post<LoginResult>(`${this.url}/login`, { email, password })
     .pipe(tap((result) => {
-      localStorage.setItem('session', JSON.stringify(result));
+      sessionStorage.setItem('session', JSON.stringify(result));
       this.session.set(result);
     }));
   }
 
   logout() {
-    localStorage.removeItem('session');
+    sessionStorage.removeItem('session');
     this.session.set(null);
     this.router.navigate(['/login']);
   }

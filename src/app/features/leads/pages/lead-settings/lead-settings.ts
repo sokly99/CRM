@@ -1,11 +1,22 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ChevronDown, Plus, LucideAngularModule ,ArrowLeft} from 'lucide-angular';
+import { ChevronDown, Plus, LucideAngularModule ,ArrowLeft, Building2, CircleDot, Megaphone} from 'lucide-angular';
 import { LeadIndustries } from './lead-industries/lead-industries';
 import { LeadSources } from './lead-sources/lead-sources';
 import { LeadStatuses } from './lead-statuses/lead-statuses';
 
-type LeadSettingsTab = 'industries' | 'sources' | 'statuses';
+
+const TABS = [
+  { key: 'industries', label: 'Industry', icon: Building2, description: 'Manage the industries your leads belong to.' },
+  { key: 'sources', label: 'Lead Source', icon: Megaphone, description: 'Manage where your leads come from.' },
+  { key: 'statuses', label: 'Lead Status', icon: CircleDot, description: 'Manage the stages of your leads.' },
+] as const;
+type TabKey = (typeof TABS)[number]['key'];
+
+// A tab that supports "Create" has this method
+interface Creatable {
+  openCreateModal?(): void;
+}
 
 @Component({
   selector: 'app-lead-settings',
@@ -20,52 +31,16 @@ type LeadSettingsTab = 'industries' | 'sources' | 'statuses';
   templateUrl: './lead-settings.html',
 })
 export class LeadSettings {
+  readonly tabs = TABS;
   readonly Plus = Plus;
-  readonly ChevronDown = ChevronDown;
   readonly ArrowLeft = ArrowLeft;
 
-  activeTab = signal<LeadSettingsTab>('industries');
-  showActionMenu = signal(false);
+  readonly activeTab = signal<TabKey>('industries');
+  readonly current = computed(() => TABS.find(t => t.key === this.activeTab())!);
 
-  pageTitle = computed(() => {
-    switch (this.activeTab()) {
-      case 'industries':
-        return 'Industries';
-      case 'sources':
-        return 'Lead Sources';
-      case 'statuses':
-        return 'Lead Statuses';
-    }
-  });
-
-  actionLabel = computed(() => {
-    switch (this.activeTab()) {
-      case 'industries':
-        return 'Industry';
-      case 'sources':
-        return 'Lead Source';
-      case 'statuses':
-        return 'Lead Status';
-    }
-  });
-
-  toggleActionMenu(): void {
-    this.showActionMenu.update(value => !value);
-  }
+  private readonly tabContent = viewChild<Creatable>('tabContent');
 
   openCreate(): void {
-    this.showActionMenu.set(false);
-
-    switch (this.activeTab()) {
-      case 'industries':
-        console.log('Create Industry');
-        break;
-      case 'sources':
-        console.log('Create Source');
-        break;
-      case 'statuses':
-        console.log('Create Status');
-        break;
-    }
+    this.tabContent()?.openCreateModal?.();
   }
 }

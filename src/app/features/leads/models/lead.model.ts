@@ -49,6 +49,7 @@ export interface ApiLead {
   address: string | null;
   note: string | null;
   assigneeId: number | null;
+  assigneeFullName: string | null;
   industryId: number | null;
   industry: { id: number; name: string } | null;
   leadSourceId: number | null;
@@ -64,4 +65,9 @@ export interface PagedResult<T> {
   page: number;
   pageSize: number;
   totalPages: number;
+}
+
+export interface AssignableStaff {
+  id: number;
+  fullName: string;
 }

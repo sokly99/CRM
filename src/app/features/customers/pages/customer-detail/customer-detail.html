@@ -2,7 +2,7 @@
   <h1 class="text-xl font-semibold text-neutral-900">View Customer Case Detail</h1>
 
   <a routerLink="/customers"
-     class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50">
+     class="inline-flex shrink-0 items-center gap-2 rounded-sm border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50">
     <span aria-hidden="true">←</span>
     Back
   </a>
@@ -13,7 +13,7 @@
   <nav class="flex gap-1 overflow-x-auto rounded-xl bg-white p-1">
     @for (tab of tabs; track tab.id) {
       <button type="button" (click)="activeTab.set(tab.id)"
-              class="whitespace-nowrap rounded-lg px-4 py-2 text-sm"
+              class="whitespace-nowrap rounded-sm px-4 py-2 text-sm"
               [class]="activeTab() === tab.id
                 ? 'bg-blue-100 font-medium text-neutral-900'
                 : 'text-neutral-500 hover:bg-neutral-50'">
@@ -28,7 +28,7 @@
 
       @if (current().action) {
         <button type="button" (click)="runAction()"
-                class="rounded-lg px-4 py-2 text-sm font-medium text-white"
+                class="rounded-sm px-4 py-2 text-sm font-medium text-white"
                 [class]="activeTab() === 'cancel' ? 'bg-red-600' : 'bg-neutral-800'">
           {{ current().action }}
         </button>

@@ -1,1 +1,265 @@
-<p>lead-sources works!</p>
+
+<div class="crm-page">
+
+  <!-- Page Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">
+        Lead Sources
+      </h1>
+      <p class="mt-1 text-sm text-gray-500">
+        Manage sources used to track where your leads come from.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Statistics -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+    <div class="rounded-xl border border-gray-200 bg-white p-5">
+      <p class="text-sm text-gray-500">Total Sources</p>
+      <p class="mt-2 text-2xl font-bold text-gray-900">
+        {{ totalSources() }}
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-5">
+      <p class="text-sm text-gray-500">Active Sources</p>
+      <p class="mt-2 text-2xl font-bold text-green-600">
+        {{ activeSources() }}
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-5">
+      <p class="text-sm text-gray-500">Inactive Sources</p>
+      <p class="mt-2 text-2xl font-bold text-gray-400">
+        {{ inactiveSources() }}
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Table -->
+  <div class="crm-card">
+
+<!-- Search & Filter -->
+<div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+
+  <!-- Search -->
+  <div class="flex h-9 w-80 max-w-full rounded-sm border border-slate-300 bg-white
+              focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+
+    <!-- Search Input -->
+    <input
+      type="search"
+      placeholder="Search lead sources..."
+      aria-label="Search lead sources"
+      (input)="onSearch($event)"
+      class="min-w-0 flex-1 bg-white px-3 font-medium text-slate-900
+             outline-none placeholder:font-normal placeholder:text-slate-400"
+    />
+
+    <!-- Search Icon -->
+    <span
+      class="flex w-10 shrink-0 items-center justify-center rounded-r-[3px] bg-blue-600 text-white"
+      aria-hidden="true">
+
+      <lucide-icon
+        [img]="Search"
+        class="size-4">
+      </lucide-icon>
+
+    </span>
+
+  </div>
+
+  <!-- Status Filter -->
+  <div class="relative">
+
+    <select
+      class="h-9 min-w-36 cursor-pointer appearance-none rounded-sm border border-slate-300
+             bg-white pl-3 pr-9 font-semibold text-slate-800 outline-none
+             hover:border-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      aria-label="Filter by status"
+      [value]="statusFilter()"
+      (change)="statusFilter.set($any($event.target).value)">
+
+      <option value="">All Status</option>
+      <option value="Active">Active</option>
+      <option value="Inactive">Inactive</option>
+
+    </select>
+
+    <lucide-icon
+      [img]="ChevronDown"
+      class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-500">
+    </lucide-icon>
+
+  </div>
+
+</div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto">
+      <table class="crm-table">
+
+        <thead>
+          <tr>
+            <th>Source Name</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (source of filteredSources(); track source.id) {
+            <tr>
+
+              <td class="px-6 py-4 font-medium text-gray-900">
+                {{ source.name }}
+              </td>
+
+              <td>
+                <span
+                  class="inline-block whitespace-nowrap rounded-[3px] px-2 py-0.5 text-[11px] font-semibold leading-4"
+                  [class.bg-green-100]="source.status === 'Active'"
+                  [class.text-green-700]="source.status === 'Active'"
+                  [class.bg-gray-100]="source.status === 'Inactive'"
+                  [class.text-gray-600]="source.status === 'Inactive'">
+                  {{ source.status }}
+                </span>
+              </td>
+
+              <td class="whitespace-nowrap">
+                {{ source.createdAt | date:'mediumDate' }}
+              </td>
+
+              <td class="px-3 py-2 text-right" (dblclick)="$event.stopPropagation()">
+                <div class="relative inline-block text-left">
+
+                  <!-- Action Menu Button -->
+                  <button
+                    type="button"
+                    (click)="toggleActionMenu(source.id)"
+                    class="group inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm bg-white px-2 text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                    aria-haspopup="menu"
+                    [attr.aria-expanded]="activeMenuId === source.id"
+                    [attr.aria-label]="'Actions for ' + source.name"
+                    >
+                    <lucide-icon [img]="Settings" class="size-4 transition-transform duration-300 group-hover:rotate-45"></lucide-icon>
+                    <lucide-icon [img]="ChevronDown" class="size-3 text-slate-400 transition-transform duration-200"
+                                 [class.rotate-180]="activeMenuId === source.id"></lucide-icon>
+                  </button>
+
+                  @if (activeMenuId === source.id) {
+
+                    <!-- Close Menu Overlay -->
+                    <button
+                      type="button"
+                      class="fixed inset-0 z-20 cursor-default"
+                      aria-label="Close menu"
+                      tabindex="-1"
+                      (click)="toggleActionMenu(source.id)">
+                    </button>
+
+                    <!-- Dropdown -->
+                    <div
+                      role="menu"
+                      class="absolute right-0 top-full z-30 mt-1.5 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl ring-1 ring-black/5">
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        (click)="viewLeadSource(source)"
+                        class="flex w-full cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-2 text-left font-semibold text-slate-700 hover:bg-slate-100">
+                        <lucide-icon [img]="Eye" class="size-4 text-slate-400"></lucide-icon>
+                        View source
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        (click)="editLeadSource(source)"
+                        class="flex w-full cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-2 text-left font-semibold text-slate-700 hover:bg-slate-100">
+                        <lucide-icon [img]="SquarePen" class="size-4 text-slate-400"></lucide-icon>
+                        Edit source
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        (click)="toggleLeadSourceStatus(source)"
+                        class="flex w-full cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-2 text-left font-semibold text-slate-700 hover:bg-slate-100">
+                        <lucide-icon [img]="Ban" class="size-4 text-slate-400"></lucide-icon>
+                        {{ source.status === 'Active' ? 'Disable source' : 'Enable source' }}
+                      </button>
+
+                      <div class="my-1.5 border-t border-slate-100"></div>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        (click)="deleteLeadSource(source.id)"
+                        class="flex w-full cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-2 text-left font-semibold text-red-600 hover:bg-red-50">
+                        <lucide-icon [img]="Trash2" class="size-4"></lucide-icon>
+                        Delete source
+                      </button>
+
+                    </div>
+                  }
+                </div>
+              </td>
+
+
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="px-6 py-12 text-center text-gray-500">
+                No lead sources found.
+              </td>
+            </tr>
+          }
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="border-t border-gray-200 px-6 py-4 text-sm text-gray-500">
+      Showing {{ filteredSources().length }} sources
+    </div>
+
+  </div>
+
+</div>
+
+
+@if (showCreate()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+    <form class="w-full max-w-md space-y-4 rounded-xl bg-white p-6 shadow-xl" (ngSubmit)="saveLeadSource()">
+      <h2 class="text-lg font-bold text-slate-900">
+        {{ editing() ? 'Edit lead source' : 'Create lead source' }}
+      </h2>
+
+      <input name="name" placeholder="Source name" aria-label="Source name" maxlength="100"
+             class="h-9 w-full rounded-sm border border-slate-300 px-3"
+             [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
+
+      @if (saveError()) {
+        <p class="text-red-600">{{ saveError() }}</p>
+      }
+
+      <div class="flex justify-end gap-2">
+        <button type="button" (click)="showCreate.set(false)"
+                class="h-9 rounded-sm border border-slate-300 px-4">Cancel</button>
+        <button type="submit" [disabled]="saving() || !newName().trim()"
+                class="h-9 rounded-sm bg-blue-600 px-4 text-white disabled:opacity-50">
+          {{ saving() ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

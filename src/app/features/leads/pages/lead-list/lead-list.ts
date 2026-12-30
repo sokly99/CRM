@@ -6,11 +6,13 @@ import {
   ChevronDown, CirclePlus, Eye, LucideAngularModule, Plus,
   RefreshCw, Settings, SquarePen, Trash2, User,
 } from 'lucide-angular';
+import { finalize } from 'rxjs';
 import { ChangeStatusModal, ChangeStatusResult } from '../../components/change-status-modal/change-status-modal';
 import { DeleteLeadModal } from '../../components/delete-lead-modal/delete-lead-modal';
 import { LeadSummary, SummaryFilter } from '../../components/lead-summary/lead-summary';
 import { LeadService } from '../../data-access/lead.service';
-import { Lead, LeadStatus, LeadType } from '../../models/lead.model';
+import { AssignableStaff, Lead, LeadStatus, LeadType } from '../../models/lead.model';
+import { AuthService } from '../../../../core/auth/auth.service';
 
 type SearchField = 'name' | 'industry' | 'phone';
 
@@ -26,12 +28,29 @@ const STATUS_BADGE: Record<LeadType | LeadStatus, string> = {
   Lost: 'bg-slate-500 text-white',
 };
 
+const ROLE_CLAIM = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
+
+// Reads the role from the JWT, only to show or hide buttons
+function hasRole(token: string | null | undefined, ...allowed: string[]): boolean {
+  try {
+    const part = token!.split('.')[1];
+    const data = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')));
+    console.log('Token data:', data); // remove after testing
+    return [data.role ?? data[ROLE_CLAIM]].flat().some(r => allowed.includes(r));
+  } catch {
+    return false;
+  }
+}
+
 @Component({
   selector: 'app-lead-list',
   imports: [ChangeStatusModal, DeleteLeadModal, DatePipe, FormsModule, LeadSummary, LucideAngularModule],
   templateUrl: './lead-list.html',
 })
 export class LeadList {
+  private readonly router = inject(Router);
+  private readonly leadService = inject(LeadService);
+
   // Icons used in the HTML
   readonly Plus = Plus;
   readonly ChevronDown = ChevronDown;
@@ -43,18 +62,14 @@ export class LeadList {
   readonly User = User;
   readonly CirclePlus = CirclePlus;
 
-  private router = inject(Router);
-  private readonly leadService = inject(LeadService);
-
+  // ===================== Data =====================
   readonly leads = this.leadService.leads;
-  readonly statusBadge = STATUS_BADGE;
-
   readonly loading = this.leadService.loading;
   readonly error = this.leadService.error;
+  readonly statusBadge = STATUS_BADGE;
 
-  // Call the API when the page opens
   constructor() {
-    this.leadService.load();
+    this.reload();
   }
 
   reload(): void {
@@ -69,15 +84,24 @@ export class LeadList {
   readonly assignee = signal('');
   readonly status = signal('');
 
-  readonly assignees = computed(() => [...new Set(this.leads().map(l => l.owner))]);
+  readonly assignees = computed(() =>
+    [...new Set(this.leads().map(l => l.owner).filter(Boolean))]
+  );
 
   readonly filtered = computed(() => {
     const term = this.search().trim().toLowerCase();
+    const field = this.searchField();
+    const assignee = this.assignee();
+    const status = this.status();
     const card = this.summaryFilter();
+
     return this.leads().filter(l =>
-      (!term || l[this.searchField()].toLowerCase().includes(term)) &&
-      (!this.assignee() || l.owner === this.assignee()) &&
-      (!this.status() || l.status === this.status()) &&
+      (!term || l[field].toLowerCase().includes(term)) &&
+      (!this.assignee() ||
+        (this.assignee() === '__unassigned' ? !l.owner :
+        this.assignee() === '__assigned' ? !!l.owner :
+        l.owner === this.assignee())) &&
+      (!status || l.status === status) &&
       (!card || (l.type === card.type && l.status === card.status))
     );
   });
@@ -90,7 +114,6 @@ export class LeadList {
   readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.filtered().length / this.pageSize()))
   );
-
   readonly currentPage = computed(() => Math.min(this.rawPage(), this.totalPages()));
 
   readonly paged = computed(() => {
@@ -120,8 +143,8 @@ export class LeadList {
     return result;
   });
 
-  goTo(p: number): void {
-    this.rawPage.set(Math.min(Math.max(1, p), this.totalPages()));
+  goTo(page: number): void {
+    this.rawPage.set(Math.min(Math.max(1, page), this.totalPages()));
   }
 
   resetPage(): void {
@@ -130,7 +153,7 @@ export class LeadList {
 
   setPageSize(size: number): void {
     this.pageSize.set(size);
-    this.rawPage.set(1);
+    this.resetPage();
   }
 
   // ===================== Menus & navigation =====================
@@ -165,13 +188,11 @@ export class LeadList {
 
   editLead(lead: Lead): void {
     this.activeMenuId = null;
-    this.router.navigate(['/leads/create-lead-page'], {
-      queryParams: { id: lead.id },
-    });
+    this.router.navigate(['/leads/create-lead-page'], { queryParams: { id: lead.id } });
   }
 
-  // ===================== Row actions =====================
-  // The delete modal is open while this holds a lead
+  // ===================== Delete =====================
+  // The modal is open while this holds a lead
   readonly deleteTarget = signal<Lead | null>(null);
   readonly deleting = signal(false);
 
@@ -185,17 +206,18 @@ export class LeadList {
     if (!lead) return;
 
     this.deleting.set(true);
-    this.leadService.delete(lead.id).subscribe({
-      next: () => this.deleteTarget.set(null),
-      error: err => {
-        console.error('delete failed:', err);
-        this.deleting.set(false);
-        alert('Failed to delete lead.');
-      },
-      complete: () => this.deleting.set(false),
-    });
+    this.leadService.delete(lead.id)
+      .pipe(finalize(() => this.deleting.set(false)))
+      .subscribe({
+        next: () => this.deleteTarget.set(null),
+        error: err => {
+          console.error('Delete failed:', err);
+          alert('Failed to delete lead.');
+        },
+      });
   }
 
+  // ===================== Change status =====================
   // The modal is open while this holds a lead
   readonly statusLead = signal<Lead | null>(null);
 
@@ -208,18 +230,69 @@ export class LeadList {
     this.leadService.changeStatus(result).subscribe({
       next: () => this.statusLead.set(null),
       error: err => {
-        console.error('change status failed:', err);
+        console.error('Change status failed:', err);
         alert('Failed to change status.');
       },
     });
   }
 
-  // TODO: connect to the API
-  assignLead(lead: Lead): void {
-    this.activeMenuId = null;
-    console.log('assign lead', lead.id);
+  // ===================== Assign =====================
+  readonly canAssign = hasRole(inject(AuthService).token(), 'Admin', 'SalesManager');
+  readonly assignTarget = signal<Lead | null>(null);
+  readonly staff = signal<AssignableStaff[]>([]);
+  readonly staffId = signal<number | null>(null);
+  readonly staffSearch = signal('');
+  readonly staffLoading = signal(false);
+  readonly assigning = signal(false);
+  readonly assignError = signal<string | null>(null);
+  readonly unassignedCount = computed(() => this.leads().filter(l => !l.owner).length);
+  readonly assignedCount = computed(() => this.leads().length - this.unassignedCount());
+
+  readonly filteredStaff = computed(() => {
+    const term = this.staffSearch().trim().toLowerCase();
+    return this.staff().filter(s => s.fullName.toLowerCase().includes(term));
+  });
+
+  openAssignmentPage(): void {
+    this.router.navigate(['/leads/assignment']);
   }
 
+  assignLead(lead: Lead): void {
+    this.activeMenuId = null;
+    this.assignTarget.set(lead);
+    this.staffId.set(null);
+    this.staffSearch.set('');
+    this.assignError.set(null);
+    this.staffLoading.set(true);
+
+    this.leadService.getAssignableStaff()
+      .pipe(finalize(() => this.staffLoading.set(false)))
+      .subscribe({
+        next: staff => this.staff.set(staff),
+        error: () => this.assignError.set('Failed to load staff.'),
+      });
+  }
+
+  saveAssign(): void {
+    const lead = this.assignTarget();
+    const staffId = this.staffId();
+    if (!lead || staffId === null || this.assigning()) return;
+
+    this.assigning.set(true);
+    this.assignError.set(null);
+
+    this.leadService.assign(lead.id, staffId)
+      .pipe(finalize(() => this.assigning.set(false)))
+      .subscribe({
+        next: () => {
+          this.assignTarget.set(null);
+          this.reload();
+        },
+        error: err => this.assignError.set(err.error?.message ?? 'Failed to assign lead.'),
+      });
+  }
+
+  // ===================== Coming soon =====================
   // TODO: connect to the API
   addActivity(lead: Lead): void {
     this.activeMenuId = null;

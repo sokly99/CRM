@@ -13,7 +13,7 @@
     </div>
 
     <a routerLink="/deals"
-       class="rounded-lg bg-white px-4 py-2.5 text-sm text-neutral-700 shadow-sm hover:bg-neutral-50">
+       class="rounded-sm bg-white px-4 py-2.5 text-sm text-neutral-700 shadow-sm hover:bg-neutral-50">
       Table View
     </a>
   </div>
@@ -60,7 +60,7 @@
                 </p>
 
                 @if (deal.stage === 'Lost' && deal.lostReason) {
-                  <p class="mt-2 rounded-lg bg-red-50 px-2 py-1 text-xs text-red-700">
+                  <p class="mt-2 rounded-sm bg-red-50 px-2 py-1 text-xs text-red-700">
                     {{ deal.lostReason }}
                   </p>
                 }
@@ -76,7 +76,7 @@
                 <!-- For touch screens and keyboards, where dragging may not work -->
                 <select [attr.aria-label]="'Stage of ' + deal.title"
                         (change)="changeStage(deal.id, $any($event.target).value)"
-                        class="mt-3 w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-xs text-neutral-600">
+                        class="mt-3 w-full rounded-sm border border-neutral-200 bg-white px-2 py-1 text-xs text-neutral-600">
                   @for (stage of stages; track stage.name) {
                     <option [value]="stage.name" [selected]="deal.stage === stage.name">
                       {{ stage.name }}

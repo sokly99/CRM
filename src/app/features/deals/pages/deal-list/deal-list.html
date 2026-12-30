@@ -17,11 +17,11 @@
 
     <div class="flex gap-2">
       <a routerLink="/deals/pipeline"
-         class="rounded-lg bg-white px-4 py-2.5 text-sm text-neutral-700 shadow-sm hover:bg-neutral-50">
+         class="rounded-sm bg-white px-4 py-2.5 text-sm text-neutral-700 shadow-sm hover:bg-neutral-50">
         Pipeline View
       </a>
       <button type="button" (click)="openCreateModal()"
-              class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+              class="rounded-sm bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
         + Add New Deal
       </button>
     </div>
@@ -34,13 +34,13 @@
     <div class="flex flex-wrap items-center gap-2 px-2 py-2 text-sm text-neutral-700">
       <button type="button" (click)="showFilters.set(!showFilters())"
               [attr.aria-expanded]="showFilters()"
-              class="rounded-lg px-3 py-1.5 hover:bg-white">
+              class="rounded-sm px-3 py-1.5 hover:bg-white">
         ☰ Filter
       </button>
 
       <span class="h-4 w-px bg-neutral-200"></span>
 
-      <label class="flex items-center gap-1 rounded-lg px-3 py-1.5 hover:bg-white">
+      <label class="flex items-center gap-1 rounded-sm px-3 py-1.5 hover:bg-white">
         ⇅ Sort
         <select (change)="sortBy.set($any($event.target).value)"
                 class="bg-transparent text-neutral-500 outline-none">
@@ -61,10 +61,10 @@
         <input type="text" placeholder="Search deal or customer..."
                [value]="searchTerm()"
                (input)="searchTerm.set($any($event.target).value)"
-               class="w-full max-w-xs rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#2563eb]">
+               class="w-full max-w-xs rounded-sm border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#2563eb]">
 
         <select (change)="selectedStage.set($any($event.target).value)"
-                class="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none">
+                class="rounded-sm border border-neutral-200 bg-white px-3 py-2 text-sm outline-none">
           <option value="All" [selected]="selectedStage() === 'All'">All Stages</option>
           @for (stage of stages; track stage) {
             <option [value]="stage" [selected]="selectedStage() === stage">{{ stage }}</option>
@@ -110,7 +110,7 @@
 
               <td class="whitespace-nowrap px-3 py-3">
                 <div class="flex items-center gap-2">
-                  <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-neutral-900 text-[10px] font-semibold text-white">
+                  <span class="flex h-7 w-7 items-center justify-center rounded-sm bg-neutral-900 text-[10px] font-semibold text-white">
                     {{ initials(deal.customer) }}
                   </span>
                   {{ deal.customer }}
@@ -188,27 +188,27 @@
           Deal Title *
           <input type="text" name="title" [(ngModel)]="newDeal.title" required
                  placeholder="e.g. Website Development"
-                 class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+                 class="mt-1 w-full rounded-sm border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
         </label>
 
         <label class="block text-sm font-medium text-neutral-700">
           Customer *
           <input type="text" name="customer" [(ngModel)]="newDeal.customer" required
                  placeholder="Customer name"
-                 class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+                 class="mt-1 w-full rounded-sm border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
         </label>
 
         <div class="grid grid-cols-2 gap-4">
           <label class="block text-sm font-medium text-neutral-700">
             Deal Value ($) *
             <input type="number" name="value" [(ngModel)]="newDeal.value" min="1" required
-                   class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+                   class="mt-1 w-full rounded-sm border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
           </label>
 
           <label class="block text-sm font-medium text-neutral-700">
             Expected Closing *
             <input type="date" name="expectedClosingDate" [(ngModel)]="newDeal.expectedClosingDate" required
-                   class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+                   class="mt-1 w-full rounded-sm border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
           </label>
         </div>
 
@@ -216,13 +216,13 @@
           Assigned Staff *
           <input type="text" name="assignedTo" [(ngModel)]="newDeal.assignedTo" required
                  placeholder="Staff name"
-                 class="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+                 class="mt-1 w-full rounded-sm border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
         </label>
 
         <label class="block text-sm font-medium text-neutral-700">
           Deal Stage
           <select name="stage" [(ngModel)]="newDeal.stage"
-                  class="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
+                  class="mt-1 w-full rounded-sm border border-neutral-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#2563eb]">
             @for (stage of stages; track stage) {
               <option [value]="stage">{{ stage }}</option>
             }
@@ -231,11 +231,11 @@
 
         <div class="flex justify-end gap-3 border-t border-neutral-100 pt-5">
           <button type="button" (click)="closeCreateModal()"
-                  class="rounded-lg border border-neutral-300 px-4 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
+                  class="rounded-sm border border-neutral-300 px-4 py-2.5 text-sm text-neutral-600 hover:bg-neutral-50">
             Cancel
           </button>
           <button type="submit"
-                  class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
+                  class="rounded-sm bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">
             Create Deal
           </button>
         </div>

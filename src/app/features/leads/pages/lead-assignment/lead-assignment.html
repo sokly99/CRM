@@ -1,0 +1,105 @@
+<div class="space-y-4 text-[13px] text-slate-700">
+  <header>
+    <h1 class="text-xl font-bold text-slate-900">Lead assignment</h1>
+    <p class="text-slate-500">Choose leads, then choose who will follow up.</p>
+  </header>
+
+  <div class="grid gap-4 lg:grid-cols-[1fr_280px]">
+    <!-- Leads -->
+    <section class="rounded-lg border border-slate-200 bg-white">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-3">
+        <div class="flex gap-1">
+          <button type="button" (click)="setView('unassigned')"
+                  class="cursor-pointer rounded-md px-3 py-1.5 font-semibold"
+                  [class]="view() === 'unassigned' ? 'bg-blue-600 text-white' : 'hover:bg-slate-100'">
+            Unassigned ({{ unassigned().length }})
+          </button>
+          <button type="button" (click)="setView('assigned')"
+                  class="cursor-pointer rounded-md px-3 py-1.5 font-semibold"
+                  [class]="view() === 'assigned' ? 'bg-blue-600 text-white' : 'hover:bg-slate-100'">
+            Assigned ({{ assigned().length }})
+          </button>
+        </div>
+
+        <input type="search" placeholder="Search lead name..." aria-label="Search leads"
+               class="h-9 w-56 rounded-md border border-slate-300 px-3"
+               [ngModel]="search()" (ngModelChange)="setSearch($event)" />
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="border-b border-slate-200 text-xs text-slate-900">
+            <tr>
+              <th class="w-10 px-3 py-2">
+                <input type="checkbox" aria-label="Select all"
+                       [checked]="allSelected()" (change)="toggleAll()" />
+              </th>
+              <th class="px-3 py-2">Lead name</th>
+              <th class="px-3 py-2">Phone</th>
+              <th class="px-3 py-2">Industry</th>
+              <th class="px-3 py-2">Owner</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (lead of visible(); track lead.id) {
+              <tr class="hover:bg-slate-50" [class.bg-blue-50]="selected().has(lead.id)">
+                <td class="px-3 py-2">
+                  <input type="checkbox" [attr.aria-label]="'Select ' + lead.name"
+                         [checked]="selected().has(lead.id)" (change)="toggle(lead)" />
+                </td>
+                <td class="px-3 py-2 font-bold text-slate-900">{{ lead.name }}</td>
+                <td class="px-3 py-2">{{ lead.phone }}</td>
+                <td class="px-3 py-2">{{ lead.industry }}</td>
+                <td class="px-3 py-2">
+                  @if (lead.owner) {
+                    {{ lead.owner }}
+                  } @else {
+                    <span class="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Unassigned</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="py-12 text-center text-slate-500">
+                  @if (loading()) {
+                    Loading leads...
+                  } @else if (error()) {
+                    {{ error() }}
+                  } @else {
+                    No leads here.
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Staff and action -->
+    <aside class="h-fit space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+      <h2 class="font-bold text-slate-900">Sales staff</h2>
+
+      @for (s of workload(); track s.id) {
+        <label class="flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2"
+               [class]="staffId() === s.id ? 'border-blue-600 bg-blue-50' : 'border-slate-200 hover:bg-slate-50'">
+          <input type="radio" name="staff" [checked]="staffId() === s.id" (change)="staffId.set(s.id)" />
+          <span class="flex-1 font-semibold">{{ s.fullName }}</span>
+          <span class="text-slate-500">{{ s.count }} leads</span>
+        </label>
+      } @empty {
+        <p class="text-slate-500">No staff found.</p>
+      }
+
+      <button type="button" (click)="assign()"
+              [disabled]="!selected().size || staffId() === null || saving()"
+              class="h-9 w-full cursor-pointer rounded-md bg-blue-600 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+        {{ saving() ? 'Assigning...' : 'Assign ' + selected().size + ' lead(s)' }}
+      </button>
+
+      @if (message()) {
+        <p role="status" class="text-slate-600">{{ message() }}</p>
+      }
+    </aside>
+  </div>
+</div>
