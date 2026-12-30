@@ -36,6 +36,10 @@ namespace Crm.WebApi.Controllers.Leads
             {
                 return StatusCode(403, new { message = ex.Message });
             }
+            catch (DuplicateLeadException ex)
+            {
+                return Conflict(new { message = ex.Message, leadIds = ex.LeadIds });
+            }
             // var lead = await _leadManager.Create(input);
             // return Ok(lead);
         }

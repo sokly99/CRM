@@ -22,5 +22,6 @@ namespace Crm.Application.DTOs.lead
         public string? Note { get; set; }
 
         public long? AssigneeId { get; set; }
+        public bool AllowDuplicate { get; set; }   // true = "Save anyway"
     }
 }

@@ -11,7 +11,9 @@ namespace Crm.Application.Leads.Dtos
         // Filters (leave empty to show all)
         public int? IndustryId { get; set; }
         public int? LeadSourceId { get; set; }
+        public string? AssigneeFullName { get; set; }
         public long? AssigneeId { get; set; }
+        public bool? Unassigned { get; set; }
         public LeadStatus? Status { get; set; }
         public LeadType? Type { get; set; }
 

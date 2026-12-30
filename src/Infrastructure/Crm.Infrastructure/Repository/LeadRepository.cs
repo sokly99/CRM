@@ -34,6 +34,23 @@ public class LeadRepository : ILeadRepository
 
         return query;
     }
+    public async Task<List<int>> FindDuplicateIds(string? phone, string? email)
+    {
+        phone = phone?.Trim();
+        email = email?.Trim().ToLower();
+
+        if (string.IsNullOrEmpty(phone) && string.IsNullOrEmpty(email))
+            return new List<int>();
+
+        // Checks the whole company, not only the user's own leads
+        return await _dbContext.Lead
+            .Where(x => x.IdFromTenant == TenantId &&
+                ((!string.IsNullOrEmpty(phone) && x.Phone == phone) ||
+                (!string.IsNullOrEmpty(email) && x.Email != null && x.Email.ToLower() == email)))
+            .Select(x => x.Id)   // only IDs, no private details
+            .Take(5)
+            .ToListAsync();
+    }
 
     public async Task<Lead> Create(Lead entity)
     {
@@ -88,6 +105,9 @@ public class LeadRepository : ILeadRepository
 
         if (input.AssigneeId.HasValue)
             query = query.Where(x => x.AssigneeId == input.AssigneeId);
+        
+        if (input.Unassigned == true)
+            query = query.Where(l => l.AssigneeId == null);
 
         if (input.Status.HasValue)
             query = query.Where(x => x.Status == input.Status);

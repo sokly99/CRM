@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Crm.Domain.Entities
 {
@@ -47,6 +48,10 @@ namespace Crm.Domain.Entities
 
         // Ownership
         public long? AssigneeId { get; protected set; }
+
+        // inside Lead
+        [NotMapped]
+        public string? AssigneeFullName { get; private set; }
 
         // Relationships
         public int? IndustryId { get; protected set; }
@@ -126,6 +131,7 @@ namespace Crm.Domain.Entities
             AssigneeId = assigneeId;
             MarkAsModified(userId);
         }
+        public void SetAssigneeName(string? name) => AssigneeFullName = name;
 
         public void SetLeadSource(int? leadSourceId, long? userId)
         {

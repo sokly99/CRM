@@ -27,4 +27,11 @@ public class UserRepository : IUserRepository
                      && x.Role == UserRole.SalesStaff)
             .OrderBy(x => x.FullName)
             .ToListAsync();
+
+    public async Task<Dictionary<long, string>> GetNames(List<long> ids)
+        {
+            return await _dbContext.User
+                .Where(u => ids.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.FullName);
+        }
 }
